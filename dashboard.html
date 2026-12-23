@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Owner Dashboard — ZK AUTOHUB | Live Vehicle Care Status</title>
+  <meta name="description"
+    content="Track live workshop progress, estimated delivery date, estimated cost, and inspect your vehicle in 3D on the ZK AUTOHUB Owner Dashboard.">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="assets/images/logo.png">
+
+  <!-- Core Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Early Theme Detection (Default: Light Mode for First-Time Visitors) -->
+  <script>
+    (function () {
+      var saved = localStorage.getItem('zk_autohub_theme');
+      var theme = (saved === 'dark') ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+
+  <!-- Three.js Libraries (Local) -->
+  <script src="js/libs/three.min.js"></script>
+  <script src="js/libs/OrbitControls.js"></script>
+  <script src="js/libs/GLTFLoader.js"></script>
+</head>
+
+<body class="dashboard-page">
+
+  <!-- Fullscreen Initial Page Preloader with Red Tyre Animation -->
+  <div class="page-preloader" id="page-preloader">
+    <div class="preloader-inner">
+      <div class="red-tyre-loader">
+        <div class="tyre-assembly" style="width: 80px; height: 80px;">
+          <svg class="tyre-graphic" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="dashPreloaderRubber" cx="50%" cy="50%" r="50%">
+                <stop offset="60%" stop-color="#141619" />
+                <stop offset="90%" stop-color="#1B1D22" />
+                <stop offset="100%" stop-color="#0E0F12" />
+              </radialGradient>
+              <linearGradient id="dashPreloaderRim" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FF5252" />
+                <stop offset="50%" stop-color="#E53935" />
+                <stop offset="100%" stop-color="#B71C1C" />
+              </linearGradient>
+            </defs>
+            <circle cx="60" cy="60" r="54" fill="url(#dashPreloaderRubber)" stroke="#22252A" stroke-width="2" />
+            <circle cx="60" cy="60" r="52.5" stroke="#E53935" stroke-width="2.5" stroke-dasharray="6 7"
+              stroke-linecap="round" opacity="0.95" />
+            <circle cx="60" cy="60" r="48" stroke="#08090B" stroke-width="1.5" stroke-dasharray="3 5" />
+            <circle cx="60" cy="60" r="44" stroke="#252830" stroke-width="2" />
+            <circle cx="60" cy="60" r="38" stroke="url(#dashPreloaderRim)" stroke-width="3" />
+            <circle cx="60" cy="60" r="34.5" stroke="#1A1C20" stroke-width="1.5" />
+            <circle cx="60" cy="60" r="28" stroke="#4B4E56" stroke-width="2.5" stroke-dasharray="4 4" opacity="0.7" />
+            <g stroke="url(#dashPreloaderRim)" stroke-width="4" stroke-linecap="round">
+              <line x1="60" y1="60" x2="60" y2="23" />
+              <line x1="60" y1="60" x2="92" y2="41.5" />
+              <line x1="60" y1="60" x2="92" y2="78.5" />
+              <line x1="60" y1="60" x2="60" y2="97" />
+              <line x1="60" y1="60" x2="28" y2="78.5" />
+              <line x1="60" y1="60" x2="28" y2="41.5" />
+            </g>
+            <circle cx="60" cy="60" r="13" fill="#111215" stroke="url(#dashPreloaderRim)" stroke-width="2.5" />
+            <circle cx="60" cy="60" r="6" fill="#E53935" />
+            <circle cx="60" cy="52.5" r="1.6" fill="#FFFFFF" />
+            <circle cx="67.1" cy="57.7" r="1.6" fill="#FFFFFF" />
+            <circle cx="64.4" cy="66.1" r="1.6" fill="#FFFFFF" />
+            <circle cx="55.6" cy="66.1" r="1.6" fill="#FFFFFF" />
+            <circle cx="52.9" cy="57.7" r="1.6" fill="#FFFFFF" />
+          </svg>
+          <div class="tyre-ground-shadow" style="width:68px;"></div>
+        </div>
+        <div class="preloader-text-block">
+          <span class="preloader-brand">ZK AUTOHUB</span>
+          <span class="preloader-subtext">LOADING VEHICLE DASHBOARD...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ambient Particle Canvas & Atmosphere -->
+  <canvas id="ambient-canvas"></canvas>
+  <div class="bg-atmosphere"></div>
+
+  <div class="page-wrapper">
+
+    <!-- ==========================================================================
+         Dashboard Navbar: Logo (→ Dashboard) | Dashboard | Previous | Profile Icon
+         ========================================================================== -->
+    <header class="site-header scrolled dash-header">
+      <div class="container header-container dash-header-container">
+        <!-- 1. ZK AUTOHUB Logo (Navigates to Dashboard) -->
+        <a href="dashboard.html" class="brand-logo" id="dash-logo-link" aria-label="ZK AUTOHUB Dashboard">
+          <img src="assets/images/logo.png" alt="ZK AUTOHUB Logo" class="brand-logo-emblem">
+          <span class="brand-logo-text">
+            <span class="brand-title"><span class="logo-zk">ZK</span> <span class="logo-autohub">AUTOHUB</span></span>
+            <span class="brand-subtext">PERFORMANCE ATELIER</span>
+          </span>
+        </a>
+
+        <!-- 2 & 3. Center Pill Navigation: Dashboard & Previous -->
+        <nav class="nav-center dash-nav-center" aria-label="Dashboard Navigation">
+          <ul class="nav-links">
+            <li class="nav-item">
+              <a href="#dashboard" class="dash-nav-link active" data-view="dashboard" id="nav-dashboard">Dashboard</a>
+            </li>
+            <li class="nav-item">
+              <a href="#previous" class="dash-nav-link" data-view="previous" id="nav-previous">Previous</a>
+            </li>
+          </ul>
+        </nav>
+
+        <!-- 4. Right Actions: Light/Dark Theme Toggle & Circular Profile Icon -->
+        <div class="dash-header-actions">
+          <button type="button" class="theme-toggle-btn" id="dash-theme-toggle" aria-label="Toggle Light and Dark Mode"
+            title="Toggle Theme (Light / Dark)">
+            <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+
+          <div class="profile-menu-wrapper">
+            <button type="button" class="profile-avatar-btn" id="profile-avatar-btn" aria-haspopup="true"
+              aria-expanded="false" aria-controls="profile-dropdown" aria-label="Open profile menu" title="Profile">
+              <span class="profile-avatar-initials" id="profile-avatar-initials">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+              </span>
+            </button>
+
+            <div class="profile-dropdown" id="profile-dropdown" role="menu" aria-hidden="true">
+              <div class="profile-dropdown-header">
+                <div class="profile-dropdown-avatar" id="dropdown-avatar-initials">ZK</div>
+                <div class="profile-dropdown-info">
+                  <span class="profile-dropdown-name" id="dropdown-user-name">Owner Account</span>
+                  <span class="profile-dropdown-email" id="dropdown-user-email">owner@zkautohub.com</span>
+                </div>
+              </div>
+
+              <div class="profile-dropdown-divider"></div>
+
+              <a href="index.html" class="profile-dropdown-item" role="menuitem">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                  <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+                <span>Visit Landing Page</span>
+              </a>
+
+              <button type="button" class="profile-dropdown-item profile-logout-btn" id="btn-logout" role="menuitem">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                  <polyline points="16 17 21 12 16 7"></polyline>
+                  <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+                <span>Log Out</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="dash-main">
+      <!-- ==========================================================================
+           VIEW 1: ACTIVE DASHBOARD
+           Left: Vehicle status, delivery date, price, progress & active work items
+           Right: Interactive 3D Mercedes-Benz SUV (existing GLB models)
+           ========================================================================== -->
+      <section class="dash-view active" id="view-dashboard" aria-label="Active Vehicle Dashboard">
+        <div class="container">
+          <div class="dash-grid">
+
+            <!-- LEFT COLUMN: Status, Summary & Work Being Done -->
+            <div class="dash-left">
+              <!-- Intro Header -->
+              <div class="dash-intro">
+                <div class="dash-badges-row">
+                  <span class="pill-badge active">
+                    <span class="dot-indicator"></span>
+                    LIVE BAY STATUS
+                  </span>
+                </div>
+                <h1 class="dash-heading">
+                  WELCOME, <span class="text-red" id="dash-user-greeting">—</span>
+                </h1>
+                <p class="dash-subtitle">
+                  <span id="dash-vehicle-name">Loading your vehicle...</span>
+                  <span class="dash-sep">•</span>
+                  <span class="text-mono" id="dash-job-id">—</span>
+                </p>
+              </div>
+
+              <!-- 3 Key Summary Metric Cards (Populated live from Supabase) -->
+              <div class="dash-metrics-grid">
+                <!-- Current Status (Spans full left width for breathing room) -->
+                <div class="dash-metric-card dash-metric-status dash-metric-span-2">
+                  <div class="dash-metric-top">
+                    <span class="dash-metric-label">Current Status</span>
+                    <span class="dash-metric-icon">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                      </svg>
+                    </span>
+                  </div>
+                  <div class="dash-metric-value" id="metric-status">—</div>
+                  <div class="dash-metric-meta" id="metric-status-note">Fetching latest status</div>
+                </div>
+
+                <!-- Estimated Date of Delivery -->
+                <div class="dash-metric-card">
+                  <div class="dash-metric-top">
+                    <span class="dash-metric-label">Est. Delivery Date</span>
+                    <span class="dash-metric-icon">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                      </svg>
+                    </span>
+                  </div>
+                  <div class="dash-metric-value" id="metric-delivery">—</div>
+                  <div class="dash-metric-meta" id="metric-delivery-note">Target handover date</div>
+                </div>
+
+                <!-- Estimated Price -->
+                <div class="dash-metric-card dash-metric-price">
+                  <div class="dash-metric-top">
+                    <span class="dash-metric-label">Estimated Price</span>
+                    <span class="dash-metric-icon">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2">
+                        <line x1="6" y1="4" x2="18" y2="4"></line>
+                        <line x1="6" y1="9" x2="18" y2="9"></line>
+                        <path d="M9 4c4 0 5 2 5 5s-1 5-5 5H6l8 6"></path>
+                      </svg>
+                    </span>
+                  </div>
+                  <div class="dash-metric-value text-red" id="metric-price">—</div>
+                  <div class="dash-metric-meta">Estimated total</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT COLUMN: Compact 3D Vehicle Showcase -->
+            <div class="dash-right">
+              <div class="stage-wrapper dash-stage-wrapper" id="dash-3d-stage">
+                <!-- Stage Top Badges -->
+                <div class="stage-header">
+                  <span class="pill-badge">
+                    <span class="dot-indicator"></span>
+                    YOUR VEHICLE • 3D
+                  </span>
+                  <span class="pill-badge">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                      style="margin-right:4px;">
+                      <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
+                    </svg>
+                    360° VIEW
+                  </span>
+                </div>
+
+                <!-- WebGL 3D Canvas Container (Powered by existing js/car3d.js) -->
+                <div class="stage-canvas-container dash-canvas-container" id="car-3d-canvas"
+                  title="Click and drag to rotate your vehicle in 3D">
+                  <!-- Loading Overlay with Red Tyre Animation -->
+                  <div class="canvas-loading-overlay" id="canvas-loading-overlay">
+                    <div class="tyre-assembly" style="width: 64px; height: 64px;">
+                      <svg class="tyre-graphic" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                          <radialGradient id="dashCanvasTyreRubber" cx="50%" cy="50%" r="50%">
+                            <stop offset="60%" stop-color="#141619" />
+                            <stop offset="90%" stop-color="#1B1D22" />
+                            <stop offset="100%" stop-color="#0E0F12" />
+                          </radialGradient>
+                          <linearGradient id="dashCanvasTyreRim" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#FF5252" />
+                            <stop offset="50%" stop-color="#E53935" />
+                            <stop offset="100%" stop-color="#B71C1C" />
+                          </linearGradient>
+                        </defs>
+                        <circle cx="60" cy="60" r="54" fill="url(#dashCanvasTyreRubber)" stroke="#22252A"
+                          stroke-width="2" />
+                        <circle cx="60" cy="60" r="52.5" stroke="#E53935" stroke-width="2.5" stroke-dasharray="6 7"
+                          stroke-linecap="round" opacity="0.95" />
+                        <circle cx="60" cy="60" r="48" stroke="#08090B" stroke-width="1.5" stroke-dasharray="3 5" />
+                        <circle cx="60" cy="60" r="44" stroke="#252830" stroke-width="2" />
+                        <circle cx="60" cy="60" r="38" stroke="url(#dashCanvasTyreRim)" stroke-width="3" />
+                        <circle cx="60" cy="60" r="34.5" stroke="#1A1C20" stroke-width="1.5" />
+                        <circle cx="60" cy="60" r="28" stroke="#4B4E56" stroke-width="2.5" stroke-dasharray="4 4"
+                          opacity="0.7" />
+                        <g stroke="url(#dashCanvasTyreRim)" stroke-width="4" stroke-linecap="round">
+                          <line x1="60" y1="60" x2="60" y2="23" />
+                          <line x1="60" y1="60" x2="92" y2="41.5" />
+                          <line x1="60" y1="60" x2="92" y2="78.5" />
+                          <line x1="60" y1="60" x2="60" y2="97" />
+                          <line x1="60" y1="60" x2="28" y2="78.5" />
+                          <line x1="60" y1="60" x2="28" y2="41.5" />
+                        </g>
+                        <circle cx="60" cy="60" r="13" fill="#111215" stroke="url(#dashCanvasTyreRim)"
+                          stroke-width="2.5" />
+                        <circle cx="60" cy="60" r="6" fill="#E53935" />
+                        <circle cx="60" cy="52.5" r="1.6" fill="#FFFFFF" />
+                        <circle cx="67.1" cy="57.7" r="1.6" fill="#FFFFFF" />
+                        <circle cx="64.4" cy="66.1" r="1.6" fill="#FFFFFF" />
+                        <circle cx="55.6" cy="66.1" r="1.6" fill="#FFFFFF" />
+                        <circle cx="52.9" cy="57.7" r="1.6" fill="#FFFFFF" />
+                      </svg>
+                      <div class="tyre-ground-shadow" style="width:52px;"></div>
+                    </div>
+                    <span class="loader-text">LOADING 3D VEHICLE MODEL...</span>
+                  </div>
+                </div>
+
+                <!-- Integrated 3D Turntable Control Panel -->
+                <div class="control-dock">
+                  <div class="dock-left">
+                    <button class="dock-btn active" id="btn-auto-rotate" title="Toggle 360 Auto-Rotation">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        style="margin-right:4px;">
+                        <path
+                          d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+                      </svg>
+                      Auto Rotate
+                    </button>
+                    <button class="dock-btn" id="btn-front-view" title="Front 3/4 Camera Angle">Front 3/4</button>
+                    <button class="dock-btn" id="btn-side-view" title="Side Profile Camera Angle">Side</button>
+                    <button class="dock-btn" id="btn-reset-view" title="Reset Camera Perspective">Reset</button>
+                  </div>
+
+                  <div class="dock-right">
+                    <button class="dock-btn" id="btn-zoom-in" title="Zoom In">+</button>
+                    <button class="dock-btn" id="btn-zoom-out" title="Zoom Out">−</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- FULL-WIDTH STRETCHED SECTION: Work Being Done on Your Vehicle -->
+          <div class="dash-card dash-work-card dash-work-stretched">
+            <div class="dash-card-head dash-work-head">
+              <div>
+                <h2 class="dash-card-title">Work Being Done on Your Vehicle</h2>
+                <p class="dash-card-desc">Click any service item to inspect the related angle on the 3D model above.</p>
+              </div>
+              <div class="dash-filter-pills" role="tablist" aria-label="Filter work items">
+                <button type="button" class="dash-filter-btn active" data-filter="all">All</button>
+                <button type="button" class="dash-filter-btn" data-filter="completed">Done</button>
+                <button type="button" class="dash-filter-btn" data-filter="in_progress">Active</button>
+                <button type="button" class="dash-filter-btn" data-filter="pending">Pending</button>
+              </div>
+            </div>
+
+            <!-- Populated dynamically by js/dashboard.js -->
+            <div class="dash-work-list" id="dash-work-list"></div>
+
+            <!-- Accurate Total Row -->
+            <div class="dash-work-total-row">
+              <div>
+                <span class="dash-total-label">Estimated Total</span>
+                <span class="dash-total-sub" id="dash-items-count">5 tasks scheduled</span>
+              </div>
+              <span class="dash-total-amount text-red" id="dash-work-total">₹0</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================================================
+           VIEW 2: PREVIOUS SERVICES HISTORY
+           ========================================================================== -->
+      <section class="dash-view" id="view-previous" aria-label="Previous Vehicle Services">
+        <div class="container">
+          <div class="dash-prev-header">
+            <div>
+              <div class="dash-badges-row">
+                <span class="pill-badge">
+                  <span class="dot-indicator"></span>
+                  SERVICE ARCHIVE
+                </span>
+              </div>
+              <h1 class="dash-heading">PREVIOUS <span class="text-red">SERVICES</span></h1>
+              <p class="dash-subtitle" id="prev-subtitle">
+                Completed service records from your ZK AUTOHUB account.
+              </p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-back-to-dashboard">
+              ← Back to Dashboard
+            </button>
+          </div>
+
+          <!-- Archive Summary Row -->
+          <div class="dash-prev-summary">
+            <div class="dash-metric-card">
+              <span class="dash-metric-label">Completed Visits</span>
+              <div class="dash-metric-value" id="prev-total-visits">0</div>
+            </div>
+            <div class="dash-metric-card">
+              <span class="dash-metric-label">Last Completed Service</span>
+              <div class="dash-metric-value" id="prev-last-date">—</div>
+            </div>
+            <div class="dash-metric-card">
+              <span class="dash-metric-label">Total Archive Spend</span>
+              <div class="dash-metric-value text-red" id="prev-total-spend">₹0</div>
+            </div>
+          </div>
+
+          <!-- Populated dynamically by js/dashboard.js -->
+          <div class="dash-history-list" id="dash-history-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Minimal Consistent Footer -->
+    <footer class="dash-footer">
+      <div class="container dash-footer-inner">
+        <span>© 2026 ZK AUTOHUB • YOUR CAR. ONE COMPLETE DESTINATION.</span>
+        <span>Live account data powered by Supabase.</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- JavaScript Modules -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-client.js?v=3"></script>
+  <script src="js/animations.js"></script>
+  <script src="js/car3d.js"></script>
+  <script src="js/dashboard.js?v=3"></script>
+</body>
+
+</html>

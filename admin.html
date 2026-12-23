@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — ZK AUTOHUB | Workshop Operations</title>
+  <meta name="description"
+    content="ZK AUTOHUB Admin Operations Console — analytics, users, staff management, active service bays, history, and payments.">
+  <meta name="robots" content="noindex, nofollow">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="assets/images/logo.png">
+
+  <!-- Core Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Early Theme Detection (Default: Light Mode) -->
+  <script>
+    (function () {
+      var saved = localStorage.getItem('zk_autohub_theme');
+      var theme = (saved === 'dark') ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+</head>
+
+<body class="admin-page">
+
+  <!-- Fullscreen Initial Page Preloader with Red Tyre Animation -->
+  <div class="page-preloader" id="page-preloader">
+    <div class="preloader-inner">
+      <div class="red-tyre-loader">
+        <div class="tyre-assembly" style="width: 76px; height: 76px;">
+          <svg class="tyre-graphic" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="adminPreloaderRubber" cx="50%" cy="50%" r="50%">
+                <stop offset="60%" stop-color="#141619" />
+                <stop offset="90%" stop-color="#1B1D22" />
+                <stop offset="100%" stop-color="#0E0F12" />
+              </radialGradient>
+              <linearGradient id="adminPreloaderRim" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FF5252" />
+                <stop offset="50%" stop-color="#E53935" />
+                <stop offset="100%" stop-color="#B71C1C" />
+              </linearGradient>
+            </defs>
+            <circle cx="60" cy="60" r="54" fill="url(#adminPreloaderRubber)" stroke="#22252A" stroke-width="2" />
+            <circle cx="60" cy="60" r="52.5" stroke="#E53935" stroke-width="2.5" stroke-dasharray="6 7"
+              stroke-linecap="round" opacity="0.95" />
+            <circle cx="60" cy="60" r="48" stroke="#08090B" stroke-width="1.5" stroke-dasharray="3 5" />
+            <circle cx="60" cy="60" r="44" stroke="#252830" stroke-width="2" />
+            <circle cx="60" cy="60" r="38" stroke="url(#adminPreloaderRim)" stroke-width="3" />
+            <circle cx="60" cy="60" r="34.5" stroke="#1A1C20" stroke-width="1.5" />
+            <circle cx="60" cy="60" r="28" stroke="#4B4E56" stroke-width="2.5" stroke-dasharray="4 4" opacity="0.7" />
+            <g stroke="url(#adminPreloaderRim)" stroke-width="4" stroke-linecap="round">
+              <line x1="60" y1="60" x2="60" y2="23" />
+              <line x1="60" y1="60" x2="92" y2="41.5" />
+              <line x1="60" y1="60" x2="92" y2="78.5" />
+              <line x1="60" y1="60" x2="60" y2="97" />
+              <line x1="60" y1="60" x2="28" y2="78.5" />
+              <line x1="60" y1="60" x2="28" y2="41.5" />
+            </g>
+            <circle cx="60" cy="60" r="13" fill="#111215" stroke="url(#adminPreloaderRim)" stroke-width="2.5" />
+            <circle cx="60" cy="60" r="6" fill="#E53935" />
+            <circle cx="60" cy="52.5" r="1.6" fill="#FFFFFF" />
+            <circle cx="67.1" cy="57.7" r="1.6" fill="#FFFFFF" />
+            <circle cx="64.4" cy="66.1" r="1.6" fill="#FFFFFF" />
+            <circle cx="55.6" cy="66.1" r="1.6" fill="#FFFFFF" />
+            <circle cx="52.9" cy="57.7" r="1.6" fill="#FFFFFF" />
+          </svg>
+          <div class="tyre-ground-shadow" style="width:64px;"></div>
+        </div>
+        <div class="preloader-text-block">
+          <span class="preloader-brand">ZK AUTOHUB</span>
+          <span class="preloader-subtext">VERIFYING ADMIN ACCESS...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ambient Particle Canvas & Atmosphere -->
+  <canvas id="ambient-canvas"></canvas>
+  <div class="bg-atmosphere"></div>
+
+  <!-- ==========================================================================
+       ADMIN PANEL SHELL (Protected — sign in via index.html Login modal)
+       ========================================================================== -->
+  <div class="admin-shell" id="admin-app" style="display:none;">
+    <!-- Mobile Sidebar Backdrop -->
+    <div class="admin-sidebar-backdrop" id="admin-sidebar-backdrop"></div>
+
+    <!-- Left Sidebar Navigation -->
+    <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin Navigation">
+      <div class="admin-sidebar-brand">
+        <a href="#dashboard" class="brand-logo" id="admin-logo-link" aria-label="ZK AUTOHUB Admin Dashboard">
+          <img src="assets/images/logo.png" alt="ZK AUTOHUB Logo" class="brand-logo-emblem">
+          <span class="brand-logo-text">
+            <span class="brand-title"><span class="logo-zk">ZK</span> <span class="logo-autohub">AUTOHUB</span></span>
+            <span class="brand-subtext">ADMIN PANEL</span>
+          </span>
+        </a>
+        <button type="button" class="admin-sidebar-close" id="admin-sidebar-close" aria-label="Close sidebar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="admin-sidebar-nav">
+        <span class="admin-nav-group-label">OPERATIONS</span>
+
+        <button type="button" class="admin-nav-item active" data-section="dashboard">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button type="button" class="admin-nav-item" data-section="users">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span>Users</span>
+        </button>
+
+        <button type="button" class="admin-nav-item" data-section="staffs">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M19 8v6"></path>
+            <path d="M22 11h-6"></path>
+          </svg>
+          <span>Staffs</span>
+        </button>
+
+        <button type="button" class="admin-nav-item" data-section="service-center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path
+              d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z">
+            </path>
+          </svg>
+          <span>Service Center</span>
+        </button>
+
+        <button type="button" class="admin-nav-item" data-section="history">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <span>History</span>
+        </button>
+
+        <button type="button" class="admin-nav-item" data-section="payments">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+            <line x1="2" y1="10" x2="22" y2="10"></line>
+          </svg>
+          <span>Payments</span>
+        </button>
+      </nav>
+
+      <div class="admin-sidebar-footer">
+        <div class="admin-account-chip">
+          <div class="admin-account-avatar">AD</div>
+          <div class="admin-account-meta">
+            <span class="admin-account-role">Administrator</span>
+            <span class="admin-account-status">Active Session</span>
+          </div>
+        </div>
+        <button type="button" class="admin-logout-btn" id="admin-logout-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          <span>Log Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="admin-workspace">
+      <!-- Sticky Topbar -->
+      <header class="admin-topbar">
+        <div class="admin-topbar-left">
+          <button type="button" class="admin-menu-toggle" id="admin-menu-toggle" aria-label="Open sidebar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div>
+            <h1 class="admin-topbar-title" id="admin-page-title">Dashboard</h1>
+            <p class="admin-topbar-sub" id="admin-page-subtitle">Monthly sales, vehicle entries, and workshop analytics</p>
+          </div>
+        </div>
+
+        <div class="admin-topbar-right">
+          <button type="button" class="theme-toggle-btn" aria-label="Toggle Light and Dark Mode"
+            title="Toggle Theme (Light / Dark)">
+            <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Views Container -->
+      <main class="admin-content">
+
+        <!-- 1. DASHBOARD VIEW -->
+        <section class="admin-section active" id="admin-view-dashboard">
+          <div class="admin-kpi-grid" id="admin-dashboard-kpis"></div>
+
+          <div class="admin-charts-grid">
+            <div class="admin-card">
+              <div class="admin-card-head">
+                <div>
+                  <h2 class="admin-card-title">Monthly Sales</h2>
+                  <p class="admin-card-desc">Total billed revenue across the last 6 months (₹)</p>
+                </div>
+                <span class="dash-card-tag">BAR GRAPH</span>
+              </div>
+              <div class="admin-chart-box" id="chart-monthly-sales"></div>
+            </div>
+
+            <div class="admin-card">
+              <div class="admin-card-head">
+                <div>
+                  <h2 class="admin-card-title">Monthly Vehicle Entries</h2>
+                  <p class="admin-card-desc">Vehicles checked into workshop bays per month</p>
+                </div>
+                <span class="dash-card-tag">BAR GRAPH</span>
+              </div>
+              <div class="admin-chart-box" id="chart-monthly-entries"></div>
+            </div>
+
+            <div class="admin-card">
+              <div class="admin-card-head">
+                <div>
+                  <h2 class="admin-card-title">Sales by Service Division</h2>
+                  <p class="admin-card-desc">Revenue share across ZK AUTOHUB categories</p>
+                </div>
+                <span class="dash-card-tag">PIE CHART</span>
+              </div>
+              <div class="admin-pie-wrap" id="chart-division-pie"></div>
+            </div>
+
+            <div class="admin-card">
+              <div class="admin-card-head">
+                <div>
+                  <h2 class="admin-card-title">Payment Status Breakdown</h2>
+                  <p class="admin-card-desc">Distribution of Completed, Credit, and Due amounts</p>
+                </div>
+                <span class="dash-card-tag">PIE CHART</span>
+              </div>
+              <div class="admin-pie-wrap" id="chart-payment-pie"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. USERS VIEW -->
+        <section class="admin-section" id="admin-view-users">
+          <div class="admin-card">
+            <div class="admin-toolbar">
+              <div class="admin-search-box">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="users-search" placeholder="Search users by name, email, phone, or vehicle...">
+              </div>
+              <span class="dash-card-tag" id="users-count-tag">0 users</span>
+            </div>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Phone</th>
+                    <th>Vehicle</th>
+                    <th>Visits</th>
+                    <th>Total Spent</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="users-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. STAFFS VIEW -->
+        <section class="admin-section" id="admin-view-staffs">
+          <div class="admin-kpi-grid admin-kpi-3" id="staff-summary-kpis"></div>
+          <div class="admin-card">
+            <div class="admin-toolbar">
+              <div class="admin-search-box">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="staffs-search" placeholder="Search staff by name, email, role, or specialization...">
+              </div>
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <span class="dash-card-tag" id="staffs-count-tag">0 staff</span>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-add-staff">+ Add Staff</button>
+              </div>
+            </div>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Staff Member</th>
+                    <th>Role &amp; Specialization</th>
+                    <th>Joined</th>
+                    <th>Status</th>
+                    <th>Salary</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="staffs-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. SERVICE CENTER VIEW -->
+        <section class="admin-section" id="admin-view-service-center">
+          <div class="admin-toolbar admin-toolbar-plain">
+            <div class="dash-filter-pills" id="service-filter-pills">
+              <button type="button" class="dash-filter-btn active" data-filter="all">All Active</button>
+              <button type="button" class="dash-filter-btn" data-filter="In Progress">In Progress</button>
+              <button type="button" class="dash-filter-btn" data-filter="Inspection">Inspection</button>
+              <button type="button" class="dash-filter-btn" data-filter="QC Check">QC Check</button>
+            </div>
+            <span class="dash-card-tag" id="service-count-tag">0 vehicles</span>
+          </div>
+          <div class="admin-service-grid" id="service-center-grid"></div>
+        </section>
+
+        <!-- 5. HISTORY VIEW -->
+        <section class="admin-section" id="admin-view-history">
+          <div class="admin-card">
+            <div class="admin-toolbar">
+              <div class="admin-search-box">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="history-search" placeholder="Search completed vehicles, owners, or job IDs...">
+              </div>
+              <span class="dash-card-tag" id="history-count-tag">0 records</span>
+            </div>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Job ID</th>
+                    <th>Vehicle</th>
+                    <th>Owner</th>
+                    <th>Completed</th>
+                    <th>Final Amount</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="history-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. PAYMENTS VIEW -->
+        <section class="admin-section" id="admin-view-payments">
+          <div class="admin-kpi-grid" id="payments-summary-kpis"></div>
+          <div class="admin-card">
+            <div class="admin-toolbar">
+              <div class="dash-filter-pills" id="payments-filter-pills">
+                <button type="button" class="dash-filter-btn active" data-filter="all">All</button>
+                <button type="button" class="dash-filter-btn" data-filter="Completed">Completed</button>
+                <button type="button" class="dash-filter-btn" data-filter="Credit">Credit</button>
+                <button type="button" class="dash-filter-btn" data-filter="Due">Due</button>
+              </div>
+              <div class="admin-search-box">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="payments-search" placeholder="Search invoice, customer, or vehicle...">
+              </div>
+            </div>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Invoice</th>
+                    <th>Customer</th>
+                    <th>Vehicle</th>
+                    <th>Date</th>
+                    <th>Method</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="payments-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Shared Detail / Read & Edit Modal -->
+  <div class="admin-modal-overlay" id="admin-modal-overlay" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="admin-modal-card" id="admin-modal-card">
+      <div class="admin-modal-head">
+        <div>
+          <span class="admin-modal-eyebrow" id="admin-modal-eyebrow">PROFILE</span>
+          <h3 class="admin-modal-title" id="admin-modal-title">Details</h3>
+        </div>
+        <button type="button" class="admin-modal-close" id="admin-modal-close" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="admin-modal-body" id="admin-modal-body"></div>
+      <div class="admin-modal-footer" id="admin-modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="admin-toast" id="admin-toast" role="status" aria-live="polite"></div>
+
+  <!-- JavaScript Modules (All admin DB calls routed securely via /api/admin/*) -->
+  <script src="js/animations.js"></script>
+  <script src="js/admin.js?v=4"></script>
+</body>
+
+</html>

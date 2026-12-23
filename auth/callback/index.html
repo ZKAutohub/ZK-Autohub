@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Completing Sign-In — ZK AUTOHUB</title>
+  <link rel="icon" type="image/png" href="/assets/images/logo.png">
+  <link rel="stylesheet" href="/css/style.css">
+  <script>
+    (function () {
+      var saved = localStorage.getItem('zk_autohub_theme');
+      var theme = (saved === 'dark') ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+</head>
+
+<body class="dashboard-page">
+  <canvas id="ambient-canvas"></canvas>
+  <div class="bg-atmosphere"></div>
+
+  <main style="position:relative; z-index:2; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;">
+    <div class="dash-card" style="width:100%; max-width:440px; text-align:center; padding:36px 28px;">
+      <div id="cb-loading">
+        <div class="tyre-assembly" style="width:64px; height:64px; margin:0 auto 20px;">
+          <svg class="tyre-graphic" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="cbRubber" cx="50%" cy="50%" r="50%">
+                <stop offset="60%" stop-color="#141619" />
+                <stop offset="90%" stop-color="#1B1D22" />
+                <stop offset="100%" stop-color="#0E0F12" />
+              </radialGradient>
+              <linearGradient id="cbRim" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FF5252" />
+                <stop offset="50%" stop-color="#E53935" />
+                <stop offset="100%" stop-color="#B71C1C" />
+              </linearGradient>
+            </defs>
+            <circle cx="60" cy="60" r="54" fill="url(#cbRubber)" stroke="#22252A" stroke-width="2" />
+            <circle cx="60" cy="60" r="52.5" stroke="#E53935" stroke-width="2.5" stroke-dasharray="6 7"
+              stroke-linecap="round" opacity="0.95" />
+            <circle cx="60" cy="60" r="38" stroke="url(#cbRim)" stroke-width="3" />
+            <g stroke="url(#cbRim)" stroke-width="4" stroke-linecap="round">
+              <line x1="60" y1="60" x2="60" y2="23" />
+              <line x1="60" y1="60" x2="92" y2="41.5" />
+              <line x1="60" y1="60" x2="92" y2="78.5" />
+              <line x1="60" y1="60" x2="60" y2="97" />
+              <line x1="60" y1="60" x2="28" y2="78.5" />
+              <line x1="60" y1="60" x2="28" y2="41.5" />
+            </g>
+            <circle cx="60" cy="60" r="13" fill="#111215" stroke="url(#cbRim)" stroke-width="2.5" />
+            <circle cx="60" cy="60" r="6" fill="#E53935" />
+          </svg>
+        </div>
+        <h1 style="font-size:1.35rem; margin-bottom:8px;">Completing Sign-In</h1>
+        <p style="font-size:0.9rem; color:var(--color-text-secondary);">
+          Verifying your Google account session with Supabase...
+        </p>
+      </div>
+
+      <div id="cb-error" style="display:none;">
+        <span class="pill-badge" style="margin-bottom:14px;">
+          <span class="dot-indicator"></span>
+          SIGN-IN ERROR
+        </span>
+        <h1 style="font-size:1.3rem; margin-bottom:10px;">Could Not Complete Sign-In</h1>
+        <p id="cb-error-msg" style="font-size:0.88rem; color:var(--color-text-secondary); margin-bottom:20px;"></p>
+        <a href="/index.html?auth=login" class="btn btn-primary btn-sm">← Back to Login</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/js/supabase-client.js?v=2"></script>
+  <script>
+    (async function () {
+      const loadingEl = document.getElementById('cb-loading');
+      const errorEl = document.getElementById('cb-error');
+      const errorMsgEl = document.getElementById('cb-error-msg');
+
+      function showErr(message) {
+        if (loadingEl) loadingEl.style.display = 'none';
+        if (errorMsgEl) errorMsgEl.textContent = message;
+        if (errorEl) errorEl.style.display = 'block';
+      }
+
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+        const oauthError = params.get('error_description') || hashParams.get('error_description') || params.get('error');
+        if (oauthError) {
+          showErr(oauthError);
+          return;
+        }
+
+        const supabase = await window.zkSupabase.getClient();
+        const code = params.get('code');
+
+        if (code) {
+          const { data: exchangeData, error } = await supabase.auth.exchangeCodeForSession(code);
+          if (error) {
+            // If a session was already established (e.g. callback page refreshed), proceed cleanly
+            const { data: fallback } = await supabase.auth.getSession();
+            if (fallback && fallback.session) {
+              window.location.replace('/dashboard.html');
+              return;
+            }
+            const rawMsg = error.message || 'OAuth code exchange failed.';
+            if (/pkce code verifier not found/i.test(rawMsg)) {
+              showErr(
+                'Google sign-in session was lost before returning. Please start and finish sign-in in the same browser tab using the same address (for example, always http://localhost:8080, not switching between localhost and 127.0.0.1), and make sure browser storage/cookies are not cleared.'
+              );
+              return;
+            }
+            showErr(rawMsg);
+            return;
+          }
+          if (exchangeData && exchangeData.session) {
+            // Clear one-time ?code= param from history before navigating
+            if (window.history && window.history.replaceState) {
+              window.history.replaceState(null, '', '/auth/callback');
+            }
+            window.location.replace('/dashboard.html');
+            return;
+          }
+        } else if (hashParams.get('access_token') && hashParams.get('refresh_token')) {
+          // Support implicit-flow fallback if Supabase ever returns tokens in URL hash
+          const { error: setErr } = await supabase.auth.setSession({
+            access_token: hashParams.get('access_token'),
+            refresh_token: hashParams.get('refresh_token')
+          });
+          if (setErr) {
+            showErr(setErr.message || 'Unable to establish session from callback.');
+            return;
+          }
+        }
+
+        const { data: sessionData, error: sessionErr } = await supabase.auth.getSession();
+        if (sessionErr) {
+          showErr(sessionErr.message || 'Unable to read authenticated session.');
+          return;
+        }
+
+        if (!sessionData || !sessionData.session) {
+          showErr('No active session was returned. Please try signing in with Google again.');
+          return;
+        }
+
+        window.location.replace('/dashboard.html');
+      } catch (err) {
+        showErr(err && err.message ? err.message : 'Unexpected authentication error.');
+      }
+    })();
+  </script>
+</body>
+
+</html>

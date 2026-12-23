@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZK AUTOHUB — Your Car. One Complete Destination.</title>
+  <meta name="description"
+    content="Multi-brand automotive service, diagnostics, detailing, tyres, bodywork and performance engineering atelier in Chhatrapati Sambhajinagar, Maharashtra. Opening Soon.">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="assets/images/logo.png">
+
+  <!-- Core Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Early Theme Detection (Default: Light Mode for First-Time Visitors) -->
+  <script>
+    (function () {
+      var saved = localStorage.getItem('zk_autohub_theme');
+      var theme = (saved === 'dark') ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+
+  <!-- Three.js Libraries (Local with CDN Fallback) -->
+  <script src="js/libs/three.min.js"></script>
+  <script src="js/libs/OrbitControls.js"></script>
+  <script src="js/libs/GLTFLoader.js"></script>
+
+  <!-- Leaflet.js Interactive Map Engine -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+</head>
+
+<body>
+
+  <!-- Fullscreen Initial Page Preloader with Red Tyre Animation -->
+  <div class="page-preloader" id="page-preloader">
+    <div class="preloader-inner">
+      <div class="red-tyre-loader">
+        <div class="tyre-assembly" style="width: 80px; height: 80px;">
+          <svg class="tyre-graphic" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="preloaderRubber" cx="50%" cy="50%" r="50%">
+                <stop offset="60%" stop-color="#141619" />
+                <stop offset="90%" stop-color="#1B1D22" />
+                <stop offset="100%" stop-color="#0E0F12" />
+              </radialGradient>
+              <linearGradient id="preloaderRim" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FF5252" />
+                <stop offset="50%" stop-color="#E53935" />
+                <stop offset="100%" stop-color="#B71C1C" />
+              </linearGradient>
+            </defs>
+            <!-- Rubber Outer Tyre -->
+            <circle cx="60" cy="60" r="54" fill="url(#preloaderRubber)" stroke="#22252A" stroke-width="2" />
+            <!-- Red Speed Tread Notches -->
+            <circle cx="60" cy="60" r="52.5" stroke="#E53935" stroke-width="2.5" stroke-dasharray="6 7"
+              stroke-linecap="round" opacity="0.95" />
+            <circle cx="60" cy="60" r="48" stroke="#08090B" stroke-width="1.5" stroke-dasharray="3 5" />
+            <circle cx="60" cy="60" r="44" stroke="#252830" stroke-width="2" />
+            <!-- Red Alloy Wheel Rim -->
+            <circle cx="60" cy="60" r="38" stroke="url(#preloaderRim)" stroke-width="3" />
+            <circle cx="60" cy="60" r="34.5" stroke="#1A1C20" stroke-width="1.5" />
+            <!-- Vented Brake Rotor -->
+            <circle cx="60" cy="60" r="28" stroke="#4B4E56" stroke-width="2.5" stroke-dasharray="4 4" opacity="0.7" />
+            <!-- 6 Red Performance Spokes -->
+            <g stroke="url(#preloaderRim)" stroke-width="4" stroke-linecap="round">
+              <line x1="60" y1="60" x2="60" y2="23" />
+              <line x1="60" y1="60" x2="92" y2="41.5" />
+              <line x1="60" y1="60" x2="92" y2="78.5" />
+              <line x1="60" y1="60" x2="60" y2="97" />
+              <line x1="60" y1="60" x2="28" y2="78.5" />
+              <line x1="60" y1="60" x2="28" y2="41.5" />
+            </g>
+            <!-- Hub & Lug Nuts -->
+            <circle cx="60" cy="60" r="13" fill="#111215" stroke="url(#preloaderRim)" stroke-width="2.5" />
+            <circle cx="60" cy="60" r="6" fill="#E53935" />
+            <circle cx="60" cy="52.5" r="1.6" fill="#FFFFFF" />
+            <circle cx="67.1" cy="57.7" r="1.6" fill="#FFFFFF" />
+            <circle cx="64.4" cy="66.1" r="1.6" fill="#FFFFFF" />
+            <circle cx="55.6" cy="66.1" r="1.6" fill="#FFFFFF" />
+            <circle cx="52.9" cy="57.7" r="1.6" fill="#FFFFFF" />
+          </svg>
+          <div class="tyre-ground-shadow" style="width:68px;"></div>
+        </div>
+        <div class="preloader-text-block">
+          <span class="preloader-brand">ZK AUTOHUB</span>
+          <span class="preloader-subtext">INITIALIZING PERFORMANCE ATELIER...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ambient Particle Canvas & Atmosphere -->
+  <canvas id="ambient-canvas"></canvas>
+  <div class="bg-atmosphere"></div>
+
+  <div class="page-wrapper">
+
+    <!-- ==========================================================================
+         Header & Navigation Bar
+         ========================================================================== -->
+    <header class="site-header">
+      <div class="container header-container">
+        <!-- Brand Logo -->
+        <a href="index.html" class="brand-logo" aria-label="ZK AUTOHUB Home">
+          <img src="assets/images/logo.png" alt="ZK AUTOHUB Logo" class="brand-logo-emblem">
+          <span class="brand-logo-text">
+            <span class="brand-title"><span class="logo-zk">ZK</span> <span class="logo-autohub">AUTOHUB</span></span>
+            <span class="brand-subtext">PERFORMANCE ATELIER</span>
+          </span>
+        </a>
+
+        <!-- Center Pill Navigation -->
+        <nav class="nav-center" aria-label="Primary Navigation">
+          <ul class="nav-links">
+            <li class="nav-item"><a href="#home" class="active">Home</a></li>
+            <li class="nav-item"><a href="#services">Services</a></li>
+            <li class="nav-item"><a href="#mechanical">Mechanical</a></li>
+            <li class="nav-item"><a href="#diagnostics">Diagnostics</a></li>
+            <li class="nav-item"><a href="#detailing">Detailing</a></li>
+            <li class="nav-item"><a href="#tyres">Tyres & Wheels</a></li>
+            <li class="nav-item"><a href="#contact">Contact</a></li>
+          </ul>
+        </nav>
+
+        <!-- Right Action Buttons -->
+        <div class="header-actions">
+          <!-- Light / Dark Mode Toggle Button -->
+          <button type="button" class="theme-toggle-btn" id="theme-toggle" aria-label="Toggle Light and Dark Mode"
+            title="Toggle Theme (Light / Dark)">
+            <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+
+          <a href="#login" class="header-login-link auth-modal-trigger" data-mode="login">Login</a>
+          <a href="#signup" class="btn btn-primary btn-sm auth-modal-trigger" data-mode="signup">
+            <span>Get Started</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+          </a>
+
+          <!-- Mobile Hamburger Toggle -->
+          <button class="mobile-menu-btn" id="mobile-menu-toggle" aria-label="Toggle Navigation">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile Drawer Backdrop Scrim -->
+    <div class="mobile-drawer-backdrop" id="mobile-drawer-backdrop" aria-hidden="true"></div>
+
+    <!-- Mobile Drawer Menu (Fully Scrollable on Mobile) -->
+    <div class="mobile-nav-drawer" id="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
+      <div class="mobile-drawer-header">
+        <div class="mobile-drawer-brand">
+          <span class="dot-indicator"></span>
+          <span class="mobile-drawer-title">NAVIGATION</span>
+        </div>
+        <button type="button" class="mobile-drawer-close" id="mobile-drawer-close" aria-label="Close Navigation"
+          title="Close Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="mobile-drawer-content">
+        <ul class="mobile-nav-links">
+          <li><a href="#home" class="active">Home</a></li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#mechanical">Mechanical</a></li>
+          <li><a href="#diagnostics">Diagnostics</a></li>
+          <li><a href="#detailing">Detailing</a></li>
+          <li><a href="#tyres">Tyres & Wheels</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+
+        <div class="mobile-nav-footer">
+          <div class="mobile-theme-row">
+            <span class="mobile-theme-label">THEME (LIGHT / DARK)</span>
+            <button type="button" class="theme-toggle-btn" aria-label="Toggle Light and Dark Mode"
+              title="Toggle Theme (Light / Dark)">
+              <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="5"></circle>
+                <line x1="12" y1="1" x2="12" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="23"></line>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                <line x1="1" y1="12" x2="3" y2="12"></line>
+                <line x1="21" y1="12" x2="23" y2="12"></line>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+              </svg>
+              <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+              </svg>
+            </button>
+          </div>
+          <a href="#login" class="btn btn-outline auth-modal-trigger" data-mode="login" style="width:100%;">Client
+            Login</a>
+          <a href="#signup" class="btn btn-primary auth-modal-trigger" data-mode="signup" style="width:100%;">Create
+            Account</a>
+        </div>
+      </div>
+    </div>
+
+    <main>
+      <!-- ==========================================================================
+           Hero Section (With Real 3D Mercedes-Benz SUV)
+           ========================================================================== -->
+      <section class="hero-section" id="home">
+        <div class="container">
+          <div class="hero-grid">
+
+            <!-- Left Hero Content -->
+            <div class="hero-content">
+              <div>
+                <span class="pill-badge">
+                  <span class="dot-indicator"></span>
+                  PREMIUM AUTOMOTIVE CARE
+                </span>
+              </div>
+
+              <h1 class="hero-heading">
+                YOUR CAR.<br>
+                <span class="text-red">ONE COMPLETE</span><br>
+                DESTINATION.
+              </h1>
+
+              <p class="hero-description">
+                A smarter kind of car care. One destination for service, diagnostics, detailing, tyres, bodywork and
+                everything that keeps every drive feeling right.
+              </p>
+
+              <div class="hero-actions">
+                <a href="#signup" class="btn btn-primary btn-lg auth-modal-trigger" data-mode="signup">
+                  <span>Get Started</span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M5 12h14M12 5l7 7-7 7" />
+                  </svg>
+                </a>
+                <a href="#services" class="btn btn-outline btn-lg">
+                  <span style="color: white">Explore ZK AUTOHUB</span>
+                  <svg style="color: white" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2.5">
+                    <path d="M12 5v14M19 12l-7 7-7-7" />
+                  </svg>
+                </a>
+              </div>
+
+              <!-- Automotive Certifications & Workshop Spec Chips -->
+              <div class="hero-specs-bar">
+                <div class="spec-chip">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  </svg>
+                  <span>OEM Certified Standard</span>
+                </div>
+                <div class="spec-chip">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                  <span>Chhatrapati Sambhajinagar Workshop</span>
+                </div>
+                <div class="spec-chip">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                  </svg>
+                  <span>Real-time Telemetry</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Hero: Real 3D Mercedes-Benz SUV Showcase -->
+            <div class="hero-showcase">
+              <div class="stage-wrapper">
+                <!-- Stage Top Telemetry Badges -->
+                <div class="stage-header">
+                  <span class="pill-badge">
+                    <span class="dot-indicator"></span>
+                    3D ATELIER SHOWCASE
+                  </span>
+                  <span class="pill-badge">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                      style="margin-right:4px;">
+                      <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
+                    </svg>
+                    360° TURNTABLE
+                  </span>
+                </div>
+
+                <!-- WebGL 3D Canvas Container -->
+                <div class="stage-canvas-container" id="car-3d-canvas" title="Click and drag to rotate vehicle in 3D">
+                  <!-- Loading Overlay with Red Tyre Animation -->
+                  <div class="canvas-loading-overlay" id="canvas-loading-overlay">
+                    <div class="tyre-assembly" style="width: 64px; height: 64px;">
+                      <svg class="tyre-graphic" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                          <radialGradient id="canvasTyreRubber" cx="50%" cy="50%" r="50%">
+                            <stop offset="60%" stop-color="#141619" />
+                            <stop offset="90%" stop-color="#1B1D22" />
+                            <stop offset="100%" stop-color="#0E0F12" />
+                          </radialGradient>
+                          <linearGradient id="canvasTyreRim" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#FF5252" />
+                            <stop offset="50%" stop-color="#E53935" />
+                            <stop offset="100%" stop-color="#B71C1C" />
+                          </linearGradient>
+                        </defs>
+                        <circle cx="60" cy="60" r="54" fill="url(#canvasTyreRubber)" stroke="#22252A"
+                          stroke-width="2" />
+                        <circle cx="60" cy="60" r="52.5" stroke="#E53935" stroke-width="2.5" stroke-dasharray="6 7"
+                          stroke-linecap="round" opacity="0.95" />
+                        <circle cx="60" cy="60" r="48" stroke="#08090B" stroke-width="1.5" stroke-dasharray="3 5" />
+                        <circle cx="60" cy="60" r="44" stroke="#252830" stroke-width="2" />
+                        <circle cx="60" cy="60" r="38" stroke="url(#canvasTyreRim)" stroke-width="3" />
+                        <circle cx="60" cy="60" r="34.5" stroke="#1A1C20" stroke-width="1.5" />
+                        <circle cx="60" cy="60" r="28" stroke="#4B4E56" stroke-width="2.5" stroke-dasharray="4 4"
+                          opacity="0.7" />
+                        <g stroke="url(#canvasTyreRim)" stroke-width="4" stroke-linecap="round">
+                          <line x1="60" y1="60" x2="60" y2="23" />
+                          <line x1="60" y1="60" x2="92" y2="41.5" />
+                          <line x1="60" y1="60" x2="92" y2="78.5" />
+                          <line x1="60" y1="60" x2="60" y2="97" />
+                          <line x1="60" y1="60" x2="28" y2="78.5" />
+                          <line x1="60" y1="60" x2="28" y2="41.5" />
+                        </g>
+                        <circle cx="60" cy="60" r="13" fill="#111215" stroke="url(#canvasTyreRim)" stroke-width="2.5" />
+                        <circle cx="60" cy="60" r="6" fill="#E53935" />
+                        <circle cx="60" cy="52.5" r="1.6" fill="#FFFFFF" />
+                        <circle cx="67.1" cy="57.7" r="1.6" fill="#FFFFFF" />
+                        <circle cx="64.4" cy="66.1" r="1.6" fill="#FFFFFF" />
+                        <circle cx="55.6" cy="66.1" r="1.6" fill="#FFFFFF" />
+                        <circle cx="52.9" cy="57.7" r="1.6" fill="#FFFFFF" />
+                      </svg>
+                      <div class="tyre-ground-shadow" style="width:52px;"></div>
+                    </div>
+                    <span class="loader-text">INITIALIZING 3D VEHICLE ATELIER...</span>
+                  </div>
+                </div>
+
+                <!-- Integrated 3D Turntable Control Panel -->
+                <div class="control-dock">
+                  <div class="dock-left">
+                    <button class="dock-btn active" id="btn-auto-rotate" title="Toggle 360 Auto-Rotation">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        style="margin-right:4px;">
+                        <path
+                          d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+                      </svg>
+                      Auto Rotate
+                    </button>
+                    <button class="dock-btn" id="btn-front-view" title="Front 3/4 Camera Angle">Front 3/4</button>
+                    <button class="dock-btn" id="btn-side-view" title="Side Profile Camera Angle">Side</button>
+                    <button class="dock-btn" id="btn-reset-view" title="Reset Camera Perspective">Reset</button>
+                  </div>
+
+                  <div class="dock-right">
+                    <button class="dock-btn" id="btn-zoom-in" title="Zoom In">+</button>
+                    <button class="dock-btn" id="btn-zoom-out" title="Zoom Out">−</button>
+                  </div>
+                </div>
+              </div>
+
+              <p class="stage-hint">
+                Click & drag across the studio deck or use controls to revolve vehicle
+              </p>
+            </div>
+
+          </div>
+
+          <!-- Subtle Scroll Down Indicator -->
+          <div class="scroll-indicator">
+            <span>Scroll to Discover</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </div>
+        </div>
+      </section>
+      <!-- ==========================================================================
+           Services Section (6 Main Divisions)
+           ========================================================================== -->
+      <section class="section" id="services">
+        <div class="container">
+          <div class="section-header-centered">
+            <span class="section-label">START HERE</span>
+            <h2 class="section-heading">WHAT DOES YOUR CAR<br>NEED TODAY?</h2>
+            <p class="section-description">
+              Six specialized care divisions built strictly to OEM standards, utilizing computerized telemetry and
+              master German tooling.
+            </p>
+          </div>
+
+          <div class="services-grid">
+            <!-- 1. Service & Repair -->
+            <div class="service-card">
+              <div>
+                <div class="service-card-top">
+                  <div class="service-icon-box">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path
+                        d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+                    </svg>
+                  </div>
+                  <span class="service-division-tag">DIVISION 01</span>
+                </div>
+                <h3 class="service-title">Service & Repair</h3>
+                <p class="service-desc">
+                  Routine care, complex fixes, and everything between. Periodic scheduled maintenance, high-compression
+                  engine tuning, fluid flushes, and mechanical overhauls engineered for endurance.
+                </p>
+              </div>
+              <a href="#booking" class="service-link">
+                <span>OEM Fluids & Filters</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+              </a>
+            </div>
+
+            <!-- 2. Detailing Studio -->
+            <div class="service-card">
+              <div>
+                <div class="service-card-top">
+                  <div class="service-icon-box">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="10" />
+                      <path d="m4.93 4.93 4.24 4.24M14.83 14.83l4.24 4.24M14.83 9.17l4.24-4.24M4.93 19.07l4.24-4.24" />
+                    </svg>
+                  </div>
+                  <span class="service-division-tag">DIVISION 02</span>
+                </div>
+                <h3 class="service-title">Detailing Studio</h3>
+                <p class="service-desc">
+                  Restore the finish. Protect the feeling of a new car. 9H multi-layer ceramic coating, multi-stage
+                  rotary paint correction, leather hide feeding, and interior cabin rejuvenation.
+                </p>
+              </div>
+              <a href="#detailing" class="service-link">
+                <span>Hydrophobic Glass Finish</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+              </a>
+            </div>
+
+            <!-- 3. Tyres & Wheels -->
+            <div class="service-card">
+              <div>
+                <div class="service-card-top">
+                  <div class="service-icon-box">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="10" />
+                      <circle cx="12" cy="12" r="3" />
+                      <line x1="12" y1="2" x2="12" y2="9" />
+                      <line x1="12" y1="15" x2="12" y2="22" />
+                      <line x1="2" y1="12" x2="9" y2="12" />
+                      <line x1="15" y1="12" x2="22" y2="12" />
+                    </svg>
+                  </div>
+                  <span class="service-division-tag">DIVISION 03</span>
+                </div>
+                <h3 class="service-title">Tyres & Wheels</h3>
+                <p class="service-desc">
+                  The right fit, precise alignment and confident road contact. Sub-millimeter 3D laser wheel alignment,
+                  high-speed dynamic road force balancing, bespoke alloy repairs, and performance compounds.
+                </p>
+              </div>
+              <a href="#tyres" class="service-link">
+                <span>3D Laser Diagnostics</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+              </a>
+            </div>
+
+            <!-- 4. Diagnostics -->
+            <div class="service-card">
+              <div>
+                <div class="service-card-top">
+                  <div class="service-icon-box">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                      <line x1="8" y1="21" x2="16" y2="21" />
+                      <line x1="12" y1="17" x2="12" y2="21" />
+                      <path d="M6 10h3l2-4 4 8 2-4h2" />
+                    </svg>
+                  </div>
+                  <span class="service-division-tag">DIVISION 04</span>
+                </div>
+                <h3 class="service-title">Diagnostics</h3>
+                <p class="service-desc">
+                  Find the real cause before replacing the wrong part. Multi-brand computerized ECU interrogation,
+                  sensor calibration, optical bus analysis, and live performance telemetry.
+                </p>
+              </div>
+              <a href="#diagnostics" class="service-link">
+                <span>Proprietary ECU Scan</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+              </a>
+            </div>
+
+            <!-- 5. Spares & Accessories -->
+            <div class="service-card">
+              <div>
+                <div class="service-card-top">
+                  <div class="service-icon-box">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path
+                        d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                      <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                      <line x1="12" y1="22.08" x2="12" y2="12" />
+                    </svg>
+                  </div>
+                  <span class="service-division-tag">DIVISION 05</span>
+                </div>
+                <h3 class="service-title">Spares & Accessories</h3>
+                <p class="service-desc">
+                  Quality parts and useful upgrades, matched to your car. Factory-verified OEM replacement inventory,
+                  forged aero upgrades, exhaust architecture, and bespoke cockpit refinements.
+                </p>
+              </div>
+              <a href="#booking" class="service-link">
+                <span>Direct OEM Lineage</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+              </a>
+            </div>
+
+            <!-- 6. Denting & Painting -->
+            <div class="service-card">
+              <div>
+                <div class="service-card-top">
+                  <div class="service-icon-box">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M19 11V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h7" />
+                      <path d="M21.5 16.5l-6 6-3.5-1 1-3.5 6-6a1.41 1.41 0 0 1 2 0l0.5 0.5a1.41 1.41 0 0 1 0 2z" />
+                    </svg>
+                  </div>
+                  <span class="service-division-tag">DIVISION 06</span>
+                </div>
+                <h3 class="service-title">Denting & Painting</h3>
+                <p class="service-desc">
+                  A careful return to form, colour and confidence. Pressurized dust-free heated paint booth,
+                  spectrophotometer color matching, and paintless dent repair restoration.
+                </p>
+              </div>
+              <a href="#booking" class="service-link">
+                <span>Climate-Controlled Booth</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================================================
+           Mechanical / Vehicle Health Section (Hotspots)
+           ========================================================================== -->
+      <section class="section" id="mechanical">
+        <div class="container">
+          <div class="section-header-centered">
+            <span class="section-label">MECHANICAL / VEHICLE HEALTH</span>
+            <h2 class="section-heading">KNOW THE CAR<br>BEHIND THE DRIVE.</h2>
+            <p class="section-description">
+              Our technicians look at systems, not symptoms. Explore the vehicle systems to understand what matters and
+              what can wait.
+            </p>
+          </div>
+
+          <div class="health-dashboard">
+            <!-- Left: Interactive Vehicle Blueprint Schematic with Hotspots -->
+            <div class="health-visual-wrapper">
+              <img src="assets/images/blueprint_suv.svg" alt="Vehicle Health Blueprint Schematic" class="blueprint-img">
+
+              <!-- Hotspot 1: Engine -->
+              <button class="hotspot-pin pin-engine active" data-system="engine" aria-label="Engine System Hotspot"
+                title="Inspect Engine System">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+
+              <!-- Hotspot 2: Battery -->
+              <button class="hotspot-pin pin-battery" data-system="battery" aria-label="Battery System Hotspot"
+                title="Inspect Battery System">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+
+              <!-- Hotspot 3: AC System -->
+              <button class="hotspot-pin pin-ac" data-system="ac" aria-label="AC System Hotspot"
+                title="Inspect AC System">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+
+              <!-- Hotspot 4: Brakes -->
+              <button class="hotspot-pin pin-brakes" data-system="brakes" aria-label="Brakes System Hotspot"
+                title="Inspect Braking Dynamics">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Right: Dynamic Telemetry Information Panel -->
+            <div class="health-panel">
+              <!-- System Select Tabs -->
+              <div class="health-tabs">
+                <button class="health-tab-btn active" data-system="engine">ENGINE</button>
+                <button class="health-tab-btn" data-system="brakes">BRAKES</button>
+                <button class="health-tab-btn" data-system="battery">BATTERY</button>
+                <button class="health-tab-btn" data-system="ac">AC SYSTEM</button>
+              </div>
+
+              <!-- Details Card -->
+              <div class="health-detail-card">
+                <div class="system-title">
+                  <span id="health-system-title">Powertrain & Engine Systems</span>
+                  <span class="system-status-badge" id="health-system-status">CALIBRATED & HEALTHY</span>
+                </div>
+
+                <p class="system-description" id="health-system-desc">
+                  Oil, filters, belts, and cooling — checked against your car's actual condition. Compression tolerances
+                  and variable valve timings analyzed via optical sensor arrays.
+                </p>
+
+                <!-- Technical Specs Grid -->
+                <div class="telemetry-specs-grid" id="health-specs-grid">
+                  <div class="telemetry-spec-item">
+                    <div class="telemetry-spec-label">Viscosity Grade</div>
+                    <div class="telemetry-spec-value">0W-40 Synthetic</div>
+                  </div>
+                  <div class="telemetry-spec-item">
+                    <div class="telemetry-spec-label">Coolant Boil Point</div>
+                    <div class="telemetry-spec-value">132°C (Optimal)</div>
+                  </div>
+                  <div class="telemetry-spec-item">
+                    <div class="telemetry-spec-label">Belt Deflection</div>
+                    <div class="telemetry-spec-value">1.8 mm (OEM Standard)</div>
+                  </div>
+                  <div class="telemetry-spec-item">
+                    <div class="telemetry-spec-label">Oil Pressure @ Idle</div>
+                    <div class="telemetry-spec-value">1.95 Bar</div>
+                  </div>
+                </div>
+
+                <p class="health-note">
+                  * Note: Interactive telemetry illustration for workshop demonstration. Actual live readings are
+                  captured during in-bay vehicle diagnostics.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================================================
+           Diagnostics Section (5 Steps & Oscilloscope HUD)
+           ========================================================================== -->
+      <section class="section" id="diagnostics">
+        <div class="container">
+          <div class="section-header-centered">
+            <span class="section-label">DIAGNOSTICS / NO GUESSWORK</span>
+            <h2 class="section-heading">THE WARNING LIGHT IS<br>ONLY THE BEGINNING.</h2>
+            <p class="section-description">
+              Our five-stage diagnostic protocol eliminates trial-and-error parts replacement, pinpointing the verified
+              electronic or mechanical root cause.
+            </p>
+          </div>
+
+          <!-- Horizontal 5-Step Process Timeline -->
+          <div class="diagnostics-timeline">
+            <!-- 01 OBD -->
+            <div class="diag-step-card">
+              <div class="diag-step-number">01</div>
+              <h4 class="diag-step-title">OBD</h4>
+              <p class="diag-step-desc">
+                Direct interrogation of all vehicle sub-networks via CAN-FD, LIN, and FlexRay protocol buses.
+              </p>
+            </div>
+
+            <!-- 02 FAULT CODE -->
+            <div class="diag-step-card">
+              <div class="diag-step-number">02</div>
+              <h4 class="diag-step-title">FAULT CODE</h4>
+              <p class="diag-step-desc">
+                Extract confirmed, pending, and manufacturer freeze-frame DTCs across engine, transmission, and chassis
+                ECUs.
+              </p>
+            </div>
+
+            <!-- 03 SYSTEM CHECK -->
+            <div class="diag-step-card">
+              <div class="diag-step-number">03</div>
+              <h4 class="diag-step-title">SYSTEM CHECK</h4>
+              <p class="diag-step-desc">
+                Live oscilloscope sensor wave capture, actuator actuation, and electrical circuit continuity bench
+                tests.
+              </p>
+            </div>
+
+            <!-- 04 ROOT CAUSE -->
+            <div class="diag-step-card">
+              <div class="diag-step-number">04</div>
+              <h4 class="diag-step-title">ROOT CAUSE</h4>
+              <p class="diag-step-desc">
+                Isolate whether failure stems from wiring harness decay, sensor drift, vacuum leakage, or mechanical
+                wear.
+              </p>
+            </div>
+
+            <!-- 05 REPAIR -->
+            <div class="diag-step-card">
+              <div class="diag-step-number">05</div>
+              <h4 class="diag-step-title">REPAIR</h4>
+              <p class="diag-step-desc">
+                Precision OEM replacement, software re-flashing, and adaptation resets before road sign-off.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================================================
+           Detailing Studio Section (Before/After Slider & 5 Steps)
+           ========================================================================== -->
+      <section class="section" id="detailing">
+        <div class="container">
+          <div class="section-header-centered">
+            <span class="section-label">DETAILING STUDIO</span>
+            <h2 class="section-heading">THE FINISH IS<br>PART OF THE DRIVE.</h2>
+            <p class="section-description">
+              A proper detail is not a quick shine. It is a measured process that brings your car back to the way you
+              remember it.
+            </p>
+          </div>
+
+          <div class="detailing-layout">
+            <!-- Left: 5 Studio Steps -->
+            <div class="detailing-steps-list">
+              <div class="detailing-step-item">
+                <span class="detailing-step-num">01</span>
+                <p class="detailing-step-text">Inspect the paint and surfaces with digital ultrasonic depth gauges.</p>
+              </div>
+              <div class="detailing-step-item">
+                <span class="detailing-step-num">02</span>
+                <p class="detailing-step-text">Deep clean every touchpoint using pH-neutral decon snow and steam.</p>
+              </div>
+              <div class="detailing-step-item">
+                <span class="detailing-step-num">03</span>
+                <p class="detailing-step-text">Correct the finish with care using dual-action micro-abrasive polishes.
+                </p>
+              </div>
+              <div class="detailing-step-item">
+                <span class="detailing-step-num">04</span>
+                <p class="detailing-step-text">Protect what we restored with 9H hydrophobic ceramic quartz coating.</p>
+              </div>
+              <div class="detailing-step-item">
+                <span class="detailing-step-num">05</span>
+                <p class="detailing-step-text">Hand back a car you notice again, cured under infrared bake lamps.</p>
+              </div>
+            </div>
+
+            <!-- Right: Interactive Before & After Comparison Slider -->
+            <div class="comparison-slider-wrapper" id="detailing-slider-wrapper">
+              <!-- Before Image (Underneath) -->
+              <div class="comparison-image-before">
+                <img src="assets/images/mercedes_bad.png"
+                  alt="Mercedes-Benz car paint before detailing - swirl marks and oxidation">
+              </div>
+
+              <!-- After Image (Clipped on Left) -->
+              <div class="comparison-image-after" id="detailing-after-container">
+                <img src="assets/images/Mercedes_good.png"
+                  alt="Mercedes-Benz car paint after detailing - 9H ceramic mirror gloss">
+              </div>
+
+              <!-- Draggable Handle -->
+              <div class="comparison-slider-handle" id="detailing-slider-handle">
+                <div class="slider-knob" title="Drag horizontally to compare finishes">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M18 8L22 12L18 16M6 8L2 12L6 16" />
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Tags -->
+              <span class="comparison-tag tag-after">AFTER: 9H CERAMIC GLOSS</span>
+              <span class="comparison-tag tag-before">BEFORE: SWIRLS & DULL</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================================================
+           Tyres & Wheels Section
+           ========================================================================== -->
+      <section class="section" id="tyres">
+        <div class="container">
+          <div class="section-header-centered">
+            <span class="section-label">TYRES & WHEELS</span>
+            <h2 class="section-heading">SMALL ANGLES.<br>BIG DIFFERENCE.</h2>
+            <p class="section-description">
+              Tyres are where your car meets the road. We help you choose, fit and align them with the confidence that
+              comes from seeing the numbers.
+            </p>
+          </div>
+
+          <div class="tyres-layout">
+            <!-- Left: Laser Alignment Visual Schematic -->
+            <div class="alignment-visual-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <span class="pill-badge">
+                  <span class="dot-indicator"></span>
+                  3D LASER MEASUREMENT GEOMETRY
+                </span>
+                <div style="display:flex; gap:6px;">
+                  <button class="dock-btn axle-toggle-btn active" data-axle="front">Front Axle</button>
+                  <button class="dock-btn axle-toggle-btn" data-axle="rear">Rear Axle</button>
+                </div>
+              </div>
+
+              <img src="assets/images/tyre_alignment.png" alt="Tyre & Wheel Laser Alignment Diagram">
+            </div>
+
+            <!-- Right: Alignment Indicators & CTA -->
+            <div>
+              <h3 style="font-size:1.8rem; margin-bottom:14px;">Telemetry Calibration</h3>
+              <p style="color:var(--color-text-secondary); margin-bottom:24px;">
+                Even half a degree of improper toe or camber increases rolling resistance, reduces tyre lifespan by up
+                to 40%, and affects highway stability.
+              </p>
+
+              <!-- 3 Key Indicators -->
+              <div class="alignment-indicators-grid">
+                <div class="indicator-card">
+                  <div class="indicator-title">CAMBER</div>
+                  <div class="indicator-val" id="val-camber">-1.2°</div>
+                  <div class="indicator-ideal">Ideal: -1.0° to -1.4°</div>
+                </div>
+
+                <div class="indicator-card">
+                  <div class="indicator-title">TOE</div>
+                  <div class="indicator-val" id="val-toe">+0.08°</div>
+                  <div class="indicator-ideal">Ideal: +0.05° to +0.10°</div>
+                </div>
+
+                <div class="indicator-card">
+                  <div class="indicator-title">RUNOUT</div>
+                  <div class="indicator-val" id="val-runout">0.02 mm</div>
+                  <div class="indicator-ideal">Tolerance: &lt; 0.05 mm</div>
+                </div>
+              </div>
+
+              <div style="margin-top:32px;">
+                <button class="btn btn-primary btn-lg" id="btn-check-setup">
+                  <span>CHECK YOUR SETUP</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M5 12h14M12 5l7 7-7 7" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================================================
+           The ZK Journey Section (7 Steps)
+           ========================================================================== -->
+      <section class="section" id="journey">
+        <div class="container">
+          <div class="section-header-centered">
+            <span class="section-label">THE ZK JOURNEY</span>
+            <h2 class="section-heading">NO BLACK BOX.<br>JUST NEXT STEPS.</h2>
+            <p class="section-description">
+              Seven transparent steps from drop-off to handover with complete clarity at every stage.
+            </p>
+          </div>
+
+          <div class="journey-timeline-horizontal">
+            <!-- 01 -->
+            <div class="journey-step-card">
+              <span class="journey-step-num">01</span>
+              <h4 class="journey-step-title">Tell us what changed.</h4>
+              <p class="journey-step-desc">Share any noises, handling quirks or upcoming road trip needs.</p>
+            </div>
+
+            <!-- 02 -->
+            <div class="journey-step-card">
+              <span class="journey-step-num">02</span>
+              <h4 class="journey-step-title">We inspect the full picture.</h4>
+              <p class="journey-step-desc">Comprehensive digital bay scan across mechanical and electrical systems.</p>
+            </div>
+
+            <!-- 03 -->
+            <div class="journey-step-card">
+              <span class="journey-step-num">03</span>
+              <h4 class="journey-step-title">You see the evidence.</h4>
+              <p class="journey-step-desc">High-resolution photos, measurement data and clear explanations.</p>
+            </div>
+
+            <!-- 04 -->
+            <div class="journey-step-card">
+              <span class="journey-step-num">04</span>
+              <h4 class="journey-step-title">We agree the right fix.</h4>
+              <p class="journey-step-desc">Itemized pricing and priorities with no surprise charges.</p>
+            </div>
+
+            <!-- 05 -->
+            <div class="journey-step-card">
+              <span class="journey-step-num">05</span>
+              <h4 class="journey-step-title">Your car gets the care.</h4>
+              <p class="journey-step-desc">Executed by master technicians using factory-grade equipment.</p>
+            </div>
+
+            <!-- 06 -->
+            <div class="journey-step-card">
+              <span class="journey-step-num">06</span>
+              <h4 class="journey-step-title">We test before handover.</h4>
+              <p class="journey-step-desc">Multi-point quality audit and road simulation test.</p>
+            </div>
+
+            <!-- 07 -->
+            <div class="journey-step-card">
+              <span class="journey-step-num">07</span>
+              <h4 class="journey-step-title">You leave with clarity.</h4>
+              <p class="journey-step-desc">Full digital invoice, parts warranty and complete confidence.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================================================
+           Contact Section
+           ========================================================================== -->
+      <section class="section" id="contact">
+        <div class="container">
+          <div class="section-header-centered">
+            <span class="section-label">CONTACT US</span>
+            <h2 class="section-heading">COME BY WHEN<br>YOUR CAR NEEDS US.</h2>
+            <p class="section-description">
+              Our flagship multi-brand facility is currently being prepared to welcome Maharashtra's finest vehicles.
+            </p>
+          </div>
+
+          <div class="contact-grid">
+            <!-- Contact Info Cards -->
+            <div class="contact-info-cards">
+              <div class="contact-card">
+                <div class="contact-card-icon">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                </div>
+                <div>
+                  <h4 class="contact-card-title">Workshop Location</h4>
+                  <p class="contact-card-desc">
+                    Gut No. 177, Pune Road, opposite Bhuvan Hyundai Nagar, Waluj, Pandharpur, Tisgaon, Chhatrapati Sambhajinagar, Maharashtra 431136.<br>
+                    <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--color-primary-red); display:inline-block; margin-top:5px; font-weight:600;">PLUS CODE: R7R4+8C Pandharpur</span>
+                  </p>
+                </div>
+              </div>
+
+              <div class="contact-card">
+                <div class="contact-card-icon">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                    <line x1="16" y1="2" x2="16" y2="6" />
+                    <line x1="8" y1="2" x2="8" y2="6" />
+                    <line x1="3" y1="10" x2="21" y2="10" />
+                  </svg>
+                </div>
+                <div>
+                  <h4 class="contact-card-title">Facility Status</h4>
+                  <p class="contact-card-desc">
+                    Opening Soon<br>
+                    Operational hours and bay appointments will be announced prior to grand opening.
+                  </p>
+                </div>
+              </div>
+
+              <div class="contact-card">
+                <div class="contact-card-icon">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path
+                      d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                  </svg>
+                </div>
+                <div>
+                  <h4 class="contact-card-title">Concierge & Direct Lines</h4>
+                  <p class="contact-card-desc">
+                    Direct phone lines for appointments, vehicle emergencies, and atelier service consultations:
+                  </p>
+                  <div class="contact-phone-links">
+                    <a href="tel:+918237659741" class="contact-phone-btn" title="Click to dial 8237659741">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                      </svg>
+                      <span>+91 82376 59741</span>
+                    </a>
+                    <a href="tel:+919970552800" class="contact-phone-btn" title="Click to dial 9970552800">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                      </svg>
+                      <span>+91 99705 52800</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Leaflet Map Showcase Container -->
+            <div class="map-showcase-container" id="map-showcase-container">
+              <!-- Actual Leaflet Map Canvas -->
+              <div id="zk-leaflet-map" class="zk-leaflet-canvas" aria-label="Interactive Workshop Map for ZK AUTOHUB"></div>
+
+              <!-- Map Bottom Dock with ZK AUTOHUB Label and Google Maps Action -->
+              <div class="map-dock-overlay">
+                <div class="map-dock-info">
+                  <span class="map-dock-brand">ZK AUTOHUB</span>
+                </div>
+                <div class="map-dock-actions">
+                  <a href="https://www.google.com/maps/place/ZK+AUTOHUB/@19.8408368,75.2554553,20z/data=!4m9!1m2!2m1!1sGut+No.+177,+Pune+Road,+opposite+Bhuvan+Hyundai+Nagar,+Waluj,+Pandharpur,+Tisgaon,+Chhatrapati+Sambhajinagar,+Maharashtra+431136.!3m5!1s0x3bdb99b4835dc9d1:0x64c324db962e8b83!8m2!3d19.8408365!4d75.2560371!16s%2Fg%2F11zdd0zn8m?entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+                    target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm btn-gmaps-dock">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <polygon points="3 11 22 2 13 21 11 13 3 11" />
+                    </svg>
+                    <span>OPEN WITH GOOGLE MAPS</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==========================================================================
+         Footer
+         ========================================================================== -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-top">
+          <!-- Brand & Tagline -->
+          <div class="footer-brand-col">
+            <a href="index.html" class="brand-logo" aria-label="ZK AUTOHUB Home">
+              <img src="assets/images/logo.png" alt="ZK AUTOHUB Logo" class="brand-logo-emblem">
+              <span class="brand-logo-text">
+                <span class="brand-title"><span class="logo-zk">ZK</span> <span class="logo-autohub">AUTOHUB</span></span>
+                <span class="brand-subtext">PERFORMANCE ATELIER</span>
+              </span>
+            </a>
+            <p class="footer-tagline">
+              YOUR CAR. ONE COMPLETE DESTINATION.
+            </p>
+            <div class="footer-cert-pill">
+              <span class="dot-indicator" style="width:5px;height:5px;"></span>
+              <span>ISO 9001:2015 STANDARDS WORKSHOP</span>
+            </div>
+          </div>
+
+          <!-- Quick Navigation -->
+          <div>
+            <h5 class="footer-col-title">Navigation</h5>
+            <ul class="footer-links">
+              <li><a href="#home">Home</a></li>
+              <li><a href="#services">Services</a></li>
+              <li><a href="#mechanical">Mechanical</a></li>
+              <li><a href="#diagnostics">Diagnostics</a></li>
+              <li><a href="#detailing">Detailing</a></li>
+              <li><a href="#tyres">Tyres & Wheels</a></li>
+            </ul>
+          </div>
+
+          <!-- Six Divisions -->
+          <div>
+            <h5 class="footer-col-title">Divisions</h5>
+            <ul class="footer-links">
+              <li><a href="#services">Service & Repair</a></li>
+              <li><a href="#detailing">Detailing Studio</a></li>
+              <li><a href="#tyres">Tyres & Wheels</a></li>
+              <li><a href="#diagnostics">Diagnostics</a></li>
+              <li><a href="#services">Spares & Accessories</a></li>
+              <li><a href="#services">Denting & Painting</a></li>
+            </ul>
+          </div>
+
+          <!-- Client Access -->
+          <div>
+            <h5 class="footer-col-title">Client Access</h5>
+            <ul class="footer-links">
+              <li><a href="#login" class="auth-modal-trigger" data-mode="login">Client Login</a></li>
+              <li><a href="#signup" class="auth-modal-trigger" data-mode="signup">Create Account</a></li>
+              <li><a href="tel:+918237659741" title="Call +91 82376 59741">Call: +91 82376 59741</a></li>
+              <li><a href="tel:+919970552800" title="Call +91 99705 52800">Call: +91 99705 52800</a></li>
+              <li><a href="#contact">Workshop Location</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <p>© 2026 ZK AUTOHUB. All rights reserved. Chhatrapati Sambhajinagar, Maharashtra, India.</p>
+          <p style="font-size:0.75rem;">Premium Multi-Brand Automotive Atelier • Opening Soon</p>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ==========================================================================
+       Focused Authentication Modal ("Show only form while blurring landing page")
+       ========================================================================== -->
+  <div class="auth-modal-overlay" id="auth-modal-overlay" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="auth-modal-card" id="auth-modal-card">
+      <!-- Close Button -->
+      <button class="auth-modal-close-btn" id="auth-modal-close" aria-label="Close form modal">✕</button>
+
+      <!-- Modal Tabs: Login / Sign Up Switcher -->
+      <div class="auth-modal-tabs">
+        <button type="button" class="auth-tab-btn active" id="modal-tab-login" data-tab="login">LOGIN</button>
+        <button type="button" class="auth-tab-btn" id="modal-tab-signup" data-tab="signup">SIGN UP</button>
+      </div>
+
+      <!-- VIEW 1: LOGIN -->
+      <div class="auth-view active" id="modal-login-view">
+        <div class="auth-card-header" style="margin-bottom:20px;">
+          <span class="pill-badge" style="margin-bottom:10px;">
+            <span class="dot-indicator"></span>
+            PORTAL VERIFICATION
+          </span>
+          <h3 class="auth-card-title" style="font-size:1.75rem;">WELCOME BACK</h3>
+          <p class="auth-card-subtitle" style="font-size:0.88rem;">
+            Your vehicle's care journey continues here.
+          </p>
+        </div>
+
+        <div class="auth-inline-alert" id="m-login-error" role="alert" style="display:none;"></div>
+
+        <form class="auth-form" id="modal-login-form" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="m-login-email">EMAIL ADDRESS <span class="required">*</span></label>
+            <div class="input-icon-wrapper">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                <polyline points="22,6 12,13 2,6" />
+              </svg>
+              <input type="email" id="m-login-email" class="form-input" placeholder="you@example.com" required>
+            </div>
+            <span class="form-error">Please enter your registered email</span>
+          </div>
+
+          <div class="form-group">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <label class="form-label" for="m-login-password">PASSWORD <span class="required">*</span></label>
+              <a href="#" class="text-red" id="modal-forgot-trigger"
+                style="font-family:var(--font-mono); font-size:0.75rem;">Forgot Password?</a>
+            </div>
+            <div class="input-icon-wrapper">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+              <input type="password" id="m-login-password" class="form-input" placeholder="••••••••••••" required>
+              <button type="button" class="toggle-pw-btn" data-target="m-login-password"
+                aria-label="Toggle password visibility">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path
+                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+              </button>
+            </div>
+            <span class="form-error">Password is required</span>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg" style="width:100%; margin-top:6px;">
+            <span>LOGIN →</span>
+          </button>
+        </form>
+
+        <div class="auth-divider">OR</div>
+
+        <button type="button" class="btn btn-outline btn-lg btn-google-oauth" data-oauth-provider="google"
+          style="width:100%;">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4"
+              d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+            <path fill="#34A853"
+              d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+            <path fill="#FBBC05"
+              d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
+            <path fill="#EA4335"
+              d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+
+        <p class="auth-switch-link">
+          Don't have an account? <a href="#" class="switch-to-signup">Sign Up</a>
+        </p>
+      </div>
+
+      <!-- VIEW 2: SIGN UP -->
+      <div class="auth-view" id="modal-signup-view">
+        <div id="modal-signup-fields-container">
+          <div class="auth-card-header" style="margin-bottom:20px;">
+            <span class="pill-badge" style="margin-bottom:10px;">
+              <span class="dot-indicator"></span>
+              CREATE ACCOUNT
+            </span>
+            <h3 class="auth-card-title" style="font-size:1.75rem;">CREATE YOUR ACCOUNT</h3>
+            <p class="auth-card-subtitle" style="font-size:0.88rem;">
+              Join ZK AUTOHUB and manage your vehicle care seamlessly.
+            </p>
+          </div>
+
+          <div class="auth-inline-alert" id="m-signup-error" role="alert" style="display:none;"></div>
+
+          <form class="auth-form" id="modal-signup-form" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="m-signup-name">FULL NAME <span class="required">*</span></label>
+              <div class="input-icon-wrapper">
+                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+                <input type="text" id="m-signup-name" class="form-input" placeholder="Enter your full name" required>
+              </div>
+              <span class="form-error">Full name is required</span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="m-signup-email">EMAIL ADDRESS <span class="required">*</span></label>
+              <div class="input-icon-wrapper">
+                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                  <polyline points="22,6 12,13 2,6" />
+                </svg>
+                <input type="email" id="m-signup-email" class="form-input" placeholder="you@example.com" required>
+              </div>
+              <span class="form-error">Enter a valid email address</span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="m-signup-phone">PHONE NUMBER</label>
+              <div class="input-icon-wrapper">
+                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path
+                    d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                </svg>
+                <input type="tel" id="m-signup-phone" class="form-input" placeholder="+91 98765 43210">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="m-signup-password">PASSWORD <span class="required">*</span></label>
+              <div class="input-icon-wrapper">
+                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+                <input type="password" id="m-signup-password" class="form-input" placeholder="Create a strong password"
+                  required minlength="8">
+                <button type="button" class="toggle-pw-btn" data-target="m-signup-password"
+                  aria-label="Toggle password visibility">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path
+                      d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                </button>
+              </div>
+              <ul class="pw-checklist" id="m-signup-pw-checklist" aria-live="polite">
+                <li data-rule="length">Minimum 8 characters</li>
+                <li data-rule="upper">At least 1 uppercase letter (A-Z)</li>
+                <li data-rule="lower">At least 1 lowercase letter (a-z)</li>
+                <li data-rule="number">At least 1 number (0-9)</li>
+                <li data-rule="special">At least 1 special symbol (!@#$%^&amp;*)</li>
+              </ul>
+              <span class="form-error">Password must meet all requirements above</span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="m-signup-confirm">CONFIRM PASSWORD <span class="required">*</span></label>
+              <div class="input-icon-wrapper">
+                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+                <input type="password" id="m-signup-confirm" class="form-input" placeholder="Re-enter your password"
+                  required>
+                <button type="button" class="toggle-pw-btn" data-target="m-signup-confirm"
+                  aria-label="Toggle password visibility">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path
+                      d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                </button>
+              </div>
+              <span class="form-error">Passwords must match</span>
+            </div>
+
+            <div class="form-group">
+              <label class="checkbox-label">
+                <input type="checkbox" id="m-signup-terms" required>
+                <span>I agree to the <a href="#" class="text-red">Terms of Service</a> & <a href="#"
+                    class="text-red">Privacy Policy</a></span>
+              </label>
+              <span class="form-error">You must accept the terms</span>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%; margin-top:6px;">
+              <span>CREATE ACCOUNT →</span>
+            </button>
+          </form>
+
+          <div class="auth-divider">OR</div>
+
+          <button type="button" class="btn btn-outline btn-lg btn-google-oauth" data-oauth-provider="google"
+            style="width:100%;">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4"
+                d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+              <path fill="#34A853"
+                d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+              <path fill="#FBBC05"
+                d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
+              <path fill="#EA4335"
+                d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+            </svg>
+            <span>Continue with Google</span>
+          </button>
+
+          <p class="auth-switch-link">
+            Already have an account? <a href="#" class="switch-to-login">Log In ↗</a>
+          </p>
+        </div>
+
+        <!-- OTP Step in Modal (Real Supabase verifyOtp) -->
+        <div class="otp-card-container" id="modal-otp-container">
+          <div class="auth-card-header" style="margin-bottom:16px;">
+            <span class="pill-badge" style="margin-bottom:10px;">
+              <span class="dot-indicator"></span>
+              EMAIL VERIFICATION
+            </span>
+            <h3 class="auth-card-title" style="font-size:1.6rem;">VERIFY YOUR EMAIL</h3>
+            <p class="auth-card-subtitle" style="font-size:0.85rem;">
+              Enter the 6-digit code sent to: <span id="m-otp-target-email" class="text-red text-mono"></span>
+            </p>
+          </div>
+
+          <div class="otp-inputs-row">
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-digit-input modal-otp-digit" autofocus>
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-digit-input modal-otp-digit">
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-digit-input modal-otp-digit">
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-digit-input modal-otp-digit">
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-digit-input modal-otp-digit">
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-digit-input modal-otp-digit">
+          </div>
+
+          <div id="m-otp-error" class="auth-inline-alert" role="alert" style="display:none; margin-bottom:12px;"></div>
+
+          <div class="otp-timer-row">
+            <span>Resend available in: <strong id="m-otp-timer" class="text-red">01:00</strong></span>
+            <button type="button" class="resend-btn" id="m-btn-resend-otp" disabled>RESEND OTP</button>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-lg" id="m-btn-verify-otp" style="width:100%;">
+            <span>VERIFY &amp; ACTIVATE →</span>
+          </button>
+
+          <div class="form-success-banner" id="m-otp-success-banner" style="margin-top:16px;">
+            <div class="success-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M20 6L9 17l-5-5" />
+              </svg>
+            </div>
+            <h4 style="font-size:1.15rem; margin-bottom:6px;">Email Verified!</h4>
+            <p style="font-size:0.82rem; color:var(--color-text-secondary); margin-bottom:12px;">
+              Your account is active. Redirecting to your dashboard...
+            </p>
+            <a href="dashboard.html" class="btn btn-primary btn-sm">OPEN DASHBOARD →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 3: FORGOT PASSWORD -->
+      <div class="auth-view" id="modal-forgot-view">
+        <div class="auth-card-header" style="margin-bottom:20px;">
+          <span class="pill-badge" style="margin-bottom:10px;">
+            <span class="dot-indicator"></span>
+            SECURITY RECOVERY
+          </span>
+          <h3 class="auth-card-title" style="font-size:1.75rem;">RESET PASSWORD</h3>
+          <p class="auth-card-subtitle" style="font-size:0.88rem;">
+            Enter your registered email address to receive a password reset link.
+          </p>
+        </div>
+
+        <div id="m-forgot-error" class="auth-inline-alert" role="alert" style="display:none;"></div>
+
+        <form id="modal-forgot-form" novalidate>
+          <div class="form-group" style="margin-bottom:16px;">
+            <label class="form-label" for="m-reset-email">REGISTERED EMAIL</label>
+            <input type="email" id="m-reset-email" class="form-input" placeholder="you@example.com" required>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">SEND RESET LINK →</button>
+        </form>
+
+        <div id="m-reset-success-msg"
+          style="display:none; color:var(--color-accent-green); font-size:0.82rem; margin-top:14px; text-align:center;">
+          Password reset link sent. Please check your inbox.
+        </div>
+
+        <p class="auth-switch-link" style="margin-top:20px;">
+          Remembered your credentials? <a href="#" class="switch-to-login">Back to Login</a>
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- JavaScript Modules -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-client.js?v=2"></script>
+  <script src="js/animations.js"></script>
+  <script src="js/car3d.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/auth.js?v=2"></script>
+</body>
+
+</html>

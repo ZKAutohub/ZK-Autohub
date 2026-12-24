@@ -77,6 +77,11 @@
   status = 200
 
 [[redirects]]
+  from = "/api/admin/bookings/:id"
+  to = "/.netlify/functions/admin-bookings?id=:id"
+  status = 200
+
+[[redirects]]
   from = "/api/admin/bookings"
   to = "/.netlify/functions/admin-bookings"
   status = 200

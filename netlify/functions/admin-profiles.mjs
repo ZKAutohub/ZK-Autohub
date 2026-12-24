@@ -3,6 +3,7 @@
  */
 
 import {
+  enrichProfilesWithAuthUsers,
   getRuntimeConfig,
   handlePreflight,
   jsonResponse,
@@ -27,5 +28,6 @@ export default async (req) => {
     const mapped = mapPostgrestError(result, 'Failed to load profiles.');
     return jsonResponse(mapped.status, { error: mapped.error });
   }
-  return jsonResponse(200, result.data || []);
+  const enriched = await enrichProfilesWithAuthUsers(cfg, result.data || []);
+  return jsonResponse(200, enriched);
 };

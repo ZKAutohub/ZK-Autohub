@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" href="assets/images/logo.png">
 
   <!-- Core Stylesheet -->
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=8">
 
   <!-- Early Theme Detection (Default: Light Mode) -->
   <script>
@@ -200,7 +200,8 @@
           </button>
           <div>
             <h1 class="admin-topbar-title" id="admin-page-title">Dashboard</h1>
-            <p class="admin-topbar-sub" id="admin-page-subtitle">Monthly sales, vehicle entries, and workshop analytics</p>
+            <p class="admin-topbar-sub" id="admin-page-subtitle">Monthly sales, vehicle entries, and workshop analytics
+            </p>
           </div>
         </div>
 
@@ -320,7 +321,8 @@
                   <circle cx="11" cy="11" r="8"></circle>
                   <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                 </svg>
-                <input type="text" id="staffs-search" placeholder="Search staff by name, email, role, or specialization...">
+                <input type="text" id="staffs-search"
+                  placeholder="Search staff by name, email, role, or specialization...">
               </div>
               <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                 <span class="dash-card-tag" id="staffs-count-tag">0 staff</span>
@@ -350,11 +352,14 @@
           <div class="admin-toolbar admin-toolbar-plain">
             <div class="dash-filter-pills" id="service-filter-pills">
               <button type="button" class="dash-filter-btn active" data-filter="all">All Active</button>
+              <button type="button" class="dash-filter-btn" data-filter="Waiting">Waiting</button>
               <button type="button" class="dash-filter-btn" data-filter="In Progress">In Progress</button>
-              <button type="button" class="dash-filter-btn" data-filter="Inspection">Inspection</button>
-              <button type="button" class="dash-filter-btn" data-filter="QC Check">QC Check</button>
+              <button type="button" class="dash-filter-btn" data-filter="Completed">Completed</button>
             </div>
-            <span class="dash-card-tag" id="service-count-tag">0 vehicles</span>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <span class="dash-card-tag" id="service-count-tag">0 vehicles</span>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-add-service-vehicle">+ Add Vehicle</button>
+            </div>
           </div>
           <div class="admin-service-grid" id="service-center-grid"></div>
         </section>
@@ -457,7 +462,7 @@
 
   <!-- JavaScript Modules (All admin DB calls routed securely via /api/admin/*) -->
   <script src="js/animations.js"></script>
-  <script src="js/admin.js?v=4"></script>
+  <script src="js/admin.js?v=12"></script>
 </body>
 
 </html>

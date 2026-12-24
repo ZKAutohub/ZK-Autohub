@@ -236,6 +236,40 @@ export async function supabaseAdminFetch(cfg, restPath, options = {}) {
   return { ok: resp.ok, status: resp.status, data };
 }
 
+/**
+ * Enriches public.profiles rows with email and fallback phone from auth.users
+ * (since public.profiles has no email column and some triggers don't copy user_metadata.phone).
+ */
+export async function enrichProfilesWithAuthUsers(cfg, profileRows) {
+  if (!Array.isArray(profileRows) || profileRows.length === 0) return profileRows;
+  try {
+    const isNewSecretKey = cfg.supabaseServiceRoleKey.startsWith('sb_secret_');
+    const resp = await fetch(`${cfg.supabaseUrl}/auth/v1/admin/users?page=1&per_page=1000`, {
+      method: 'GET',
+      headers: {
+        'apikey': cfg.supabaseServiceRoleKey,
+        'Accept': 'application/json',
+        ...(isNewSecretKey ? {} : { 'Authorization': `Bearer ${cfg.supabaseServiceRoleKey}` })
+      }
+    });
+    if (!resp.ok) return profileRows;
+    const data = await resp.json();
+    const authUsers = Array.isArray(data && data.users) ? data.users : [];
+    const byId = new Map(authUsers.map(u => [u.id, u]));
+
+    return profileRows.map(p => {
+      const au = byId.get(p.id);
+      if (!au) return p;
+      const meta = (au.user_metadata && typeof au.user_metadata === 'object') ? au.user_metadata : {};
+      const resolvedPhone = p.phone || au.phone || meta.phone || meta.phone_number || null;
+      const resolvedEmail = p.email || au.email || null;
+      return { ...p, email: resolvedEmail, phone: resolvedPhone };
+    });
+  } catch (e) {
+    return profileRows;
+  }
+}
+
 export function sanitizeStaffPayload(body, isCreate) {
   const errors = [];
   const payload = {};
@@ -285,6 +319,82 @@ export function sanitizeStaffPayload(body, isCreate) {
 
   if ('joined_at' in body && typeof body.joined_at === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.joined_at.trim())) {
     payload.joined_at = body.joined_at.trim();
+  }
+
+  return { payload, errors };
+}
+
+const ALLOWED_SERVICE_TYPES = new Set([
+  'service',
+  'detailing',
+  'diagnostics',
+  'spares',
+  'denting_painting'
+]);
+
+const DB_STATUS_CANONICAL = {
+  waiting: 'pending',
+  pending: 'pending',
+  confirmed: 'confirmed',
+  'in progress': 'in_progress',
+  in_progress: 'in_progress',
+  completed: 'completed',
+  delivered: 'completed',
+  cancelled: 'cancelled'
+};
+
+export function sanitizeBookingPayload(body, isCreate) {
+  const errors = [];
+  const payload = {};
+
+  if (isCreate || 'customer_id' in body) {
+    const cid = typeof body.customer_id === 'string' ? body.customer_id.trim() : '';
+    if (!isValidUuid(cid)) errors.push('Valid customer is required.');
+    else payload.customer_id = cid;
+  }
+
+  if (isCreate || 'vehicle_id' in body) {
+    const vid = typeof body.vehicle_id === 'string' ? body.vehicle_id.trim() : '';
+    if (!isValidUuid(vid)) errors.push('Valid vehicle is required.');
+    else payload.vehicle_id = vid;
+  }
+
+  if (isCreate || 'service_type' in body) {
+    const st = typeof body.service_type === 'string' ? body.service_type.trim().toLowerCase() : '';
+    if (!ALLOWED_SERVICE_TYPES.has(st)) {
+      errors.push('Service type must be one of: service, detailing, diagnostics, spares, denting_painting.');
+    } else {
+      payload.service_type = st;
+    }
+  }
+
+  if (isCreate || 'preferred_date' in body) {
+    const pd = typeof body.preferred_date === 'string' ? body.preferred_date.trim() : '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(pd)) {
+      if (isCreate) {
+        payload.preferred_date = new Date().toISOString().slice(0, 10);
+      } else {
+        errors.push('preferred_date must be YYYY-MM-DD.');
+      }
+    } else {
+      payload.preferred_date = pd;
+    }
+  }
+
+  if (isCreate || 'status' in body) {
+    const rawStatus = typeof body.status === 'string' ? body.status.trim() : 'pending';
+    const key = rawStatus.toLowerCase();
+    if (!(key in DB_STATUS_CANONICAL)) {
+      errors.push('Status must be Waiting (pending), Confirmed, In Progress (in_progress), Completed, Delivered, or Cancelled.');
+    } else {
+      payload.status = DB_STATUS_CANONICAL[key];
+    }
+  }
+
+  if ('notes' in body) {
+    payload.notes = body.notes === null || body.notes === undefined
+      ? null
+      : String(body.notes).slice(0, 10000);
   }
 
   return { payload, errors };

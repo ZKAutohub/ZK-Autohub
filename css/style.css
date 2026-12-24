@@ -4678,7 +4678,7 @@ body.modal-open {
   position: fixed;
   top: 0;
   left: 0;
-  width: 262px;
+  width: 300px;
   height: 100vh;
   height: 100dvh;
   background: var(--color-bg-card);
@@ -4707,16 +4707,29 @@ body.modal-open {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 18px 20px;
+  gap: 8px;
+  padding: 16px 14px;
   border-bottom: 1px solid var(--color-border);
+  overflow: hidden;
+}
+
+.admin-sidebar-brand .brand-logo {
+  min-width: 0;
+  gap: 8px;
+}
+
+.admin-sidebar-brand .brand-logo-text {
+  min-width: 0;
 }
 
 .admin-sidebar-brand .brand-logo-emblem {
-  height: 34px;
+  height: 30px;
+  flex-shrink: 0;
 }
 
 .admin-sidebar-brand .brand-title {
-  font-size: 1.15rem;
+  font-size: 0.94rem;
+  white-space: nowrap;
 }
 
 .admin-sidebar-close {
@@ -4724,12 +4737,13 @@ body.modal-open {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  border: 1px solid var(--color-border);
-  background: var(--color-bg-secondary);
-  color: var(--color-text-primary);
+  border: 1px solid var(--color-primary-red);
+  background: var(--color-primary-red);
+  color: #FFFFFF;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  flex-shrink: 0;
 }
 
 .admin-sidebar-nav {
@@ -4866,7 +4880,7 @@ body.modal-open {
 .admin-workspace {
   flex: 1 1 auto;
   min-width: 0;
-  margin-left: 262px;
+  margin-left: 300px;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -5432,19 +5446,21 @@ body.modal-open {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  border: 1px solid var(--color-border);
-  background: var(--color-bg-secondary);
-  color: var(--color-text-primary);
+  border: 1px solid var(--color-primary-red);
+  background: var(--color-primary-red);
+  color: #FFFFFF;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition: var(--transition-fast);
   flex-shrink: 0;
 }
 
 .admin-modal-close:hover {
-  border-color: var(--color-primary-red);
-  color: var(--color-primary-red);
+  background: var(--color-primary-red-hover);
+  border-color: var(--color-primary-red-hover);
+  color: #FFFFFF;
 }
 
 .admin-modal-body {
@@ -5738,6 +5754,1780 @@ body.modal-open {
 
   .dash-quick-form .full {
     grid-column: span 1;
+  }
+}
+
+/* Admin Modal Tabs (User Profile: Profile / Car Details / History) */
+.admin-modal-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 5px;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+
+.admin-modal-tab {
+  flex: 1 1 0;
+  min-width: max-content;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius-sm) - 2px);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.admin-modal-tab:hover {
+  color: var(--color-text-primary);
+  background: var(--color-bg-card);
+}
+
+.admin-modal-tab.active {
+  background: var(--color-primary-red);
+  color: #FFFFFF;
+}
+
+.admin-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--color-border);
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.admin-modal-tab.active .admin-tab-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+}
+
+.admin-modal-tab-panel {
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-modal-tab-panel.active {
+  display: flex;
+}
+
+.admin-subcard {
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-subcard-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.admin-subcard-title {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+.admin-subcard-sub {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+  margin-top: 2px;
+}
+
+.admin-subcard-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.admin-subcard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.admin-subcard-item {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+}
+
+.admin-subcard-item.full {
+  grid-column: span 2;
+}
+
+.admin-history-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.admin-history-stat {
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+  text-align: center;
+}
+
+.admin-history-stat-val {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+.admin-empty-panel {
+  padding: 32px 16px;
+  text-align: center;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-secondary);
+  color: var(--color-text-muted);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 640px) {
+  .admin-subcard-grid,
+  .admin-history-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-subcard-item.full {
+    grid-column: span 2;
+  }
+}
+
+/* Admin Service Center: User Auto-Suggest, Vehicle Picker, Task Controls & Confirm Popup */
+.admin-suggest-wrap {
+  position: relative;
+}
+
+.admin-suggest-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  max-height: 220px;
+  overflow-y: auto;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.25);
+  display: none;
+}
+
+.admin-suggest-list.open {
+  display: block;
+}
+
+.admin-suggest-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: none;
+  border-bottom: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.admin-suggest-item:last-child {
+  border-bottom: none;
+}
+
+.admin-suggest-item:hover,
+.admin-suggest-item.focused {
+  background: var(--color-bg-secondary);
+}
+
+.admin-suggest-empty {
+  padding: 12px;
+  font-size: 0.84rem;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.admin-selected-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--color-primary-red-subtle);
+  border: 1px solid rgba(229, 57, 53, 0.45);
+  border-radius: var(--radius-sm);
+}
+
+.admin-selected-chip-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.admin-chip-clear {
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-card);
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-sm);
+  padding: 4px 10px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-chip-clear:hover {
+  border-color: var(--color-primary-red);
+  color: var(--color-primary-red);
+}
+
+.admin-veh-picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.admin-veh-option {
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--color-text-primary);
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.admin-veh-option:hover {
+  border-color: var(--color-primary-red);
+}
+
+.admin-veh-option.selected {
+  border-color: var(--color-primary-red);
+  background: var(--color-primary-red-subtle);
+  box-shadow: 0 0 0 1px var(--color-primary-red);
+}
+
+.admin-inline-box {
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-secondary);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-task-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.admin-task-input-row .form-input {
+  flex: 1 1 auto;
+}
+
+.admin-task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-task-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  flex-wrap: wrap;
+}
+
+.admin-task-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  flex: 1 1 160px;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.admin-task-title.is-done {
+  text-decoration: line-through;
+  color: var(--color-text-muted);
+}
+
+.admin-task-status-group {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.admin-task-status-btn {
+  border: none;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 5px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.admin-task-status-btn:hover {
+  color: var(--color-text-primary);
+}
+
+.admin-task-status-btn.active.pending {
+  background: rgba(245, 158, 11, 0.18);
+  color: #D97706;
+}
+
+.admin-task-status-btn.active.ongoing {
+  background: rgba(2, 132, 199, 0.18);
+  color: #0284C7;
+}
+
+.admin-task-status-btn.active.done {
+  background: rgba(16, 185, 129, 0.18);
+  color: #059669;
+}
+
+.admin-task-remove {
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 1rem;
+  line-height: 1;
+  padding: 4px 6px;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.admin-task-remove:hover {
+  color: var(--color-primary-red);
+  background: var(--color-primary-red-subtle);
+}
+
+.admin-status-picker {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.admin-status-opt {
+  padding: 9px 10px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-secondary);
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.admin-status-opt:hover {
+  border-color: var(--color-primary-red);
+  color: var(--color-text-primary);
+}
+
+.admin-status-opt.active {
+  background: var(--color-primary-red);
+  border-color: var(--color-primary-red);
+  color: #FFFFFF;
+}
+
+.admin-status-opt.active[data-status="Waiting"] {
+  background: #D97706;
+  border-color: #D97706;
+}
+
+.admin-status-opt.active[data-status="In Progress"] {
+  background: #0284C7;
+  border-color: #0284C7;
+}
+
+.admin-status-opt.active[data-status="Completed"] {
+  background: #059669;
+  border-color: #059669;
+}
+
+.admin-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  background: rgba(8, 9, 11, 0.72);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.admin-confirm-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.admin-confirm-title {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+.admin-confirm-desc {
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.admin-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+@media (max-width: 640px) {
+  .admin-veh-picker,
+  .admin-status-picker {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* User Dashboard: Vehicle Selector Dropdown, Car Details Grid & Not-In-Service Banner */
+.dash-vehicle-selector {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 360px;
+}
+
+.dash-selector-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-muted);
+}
+
+.dash-vehicle-select {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dash-cars-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 18px;
+}
+
+.dash-car-card {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.dash-car-card:hover {
+  border-color: rgba(229, 57, 53, 0.55);
+  transform: translateY(-2px);
+}
+
+.dash-car-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dash-car-title {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+.dash-car-reg {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  margin-top: 2px;
+}
+
+.dash-car-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dash-car-meta-item {
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+}
+
+.dash-car-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+}
+
+.dash-basic-details-box {
+  background: var(--color-bg-secondary);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dash-not-in-service-msg {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.dash-task-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.dash-task-pill.pending {
+  background: rgba(245, 158, 11, 0.16);
+  color: #D97706;
+}
+
+.dash-task-pill.ongoing {
+  background: rgba(2, 132, 199, 0.16);
+  color: #0284C7;
+}
+
+.dash-task-pill.done {
+  background: rgba(16, 185, 129, 0.16);
+  color: #059669;
+}
+
+/* Red + White Action/Close/Cancel Buttons across Admin & Dashboard (Light + Dark Mode) */
+.admin-modal-footer .btn-outline,
+.admin-modal-body .btn-outline,
+.admin-confirm-actions .btn-outline,
+.dash-car-card-foot .btn-outline,
+.state-box .btn-outline,
+.admin-page .btn-outline,
+.dashboard-page .btn-outline {
+  background: var(--color-primary-red);
+  border-color: var(--color-primary-red);
+  color: #FFFFFF;
+  box-shadow: var(--shadow-red-button);
+}
+
+.admin-modal-footer .btn-outline:hover,
+.admin-modal-body .btn-outline:hover,
+.admin-confirm-actions .btn-outline:hover,
+.dash-car-card-foot .btn-outline:hover,
+.state-box .btn-outline:hover,
+.admin-page .btn-outline:hover,
+.dashboard-page .btn-outline:hover {
+  background: var(--color-primary-red-hover);
+  border-color: var(--color-primary-red-hover);
+  color: #FFFFFF;
+  transform: translateY(-2px);
+}
+
+/* ==========================================================================
+   FULL RESPONSIVE POLISH: DESKTOP, TABLET, MOBILE & FOLD MOBILE (280px–1920px+)
+   ========================================================================== */
+
+/* Global horizontal-overflow guard (preserves position: sticky) */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.page-wrapper,
+main,
+section,
+.admin-workspace,
+.admin-content,
+.admin-card,
+.admin-table-wrap,
+.dash-left,
+.dash-right,
+.dash-card,
+.stage-wrapper,
+.dash-stage-wrapper {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Smooth touch scrolling on tables & filter pill bars */
+.admin-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.dash-filter-pills {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.dash-filter-pills::-webkit-scrollbar {
+  display: none;
+}
+
+/* Ensure mobile hamburger drawer is always scrollable */
+.mobile-menu,
+.mobile-nav-drawer,
+.mobile-nav {
+  max-height: 100dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Long IDs / emails wrap safely inside modals & cards */
+.admin-detail-value,
+.admin-subcard-sub,
+.admin-profile-banner,
+.admin-cell-sub,
+.profile-dropdown-email {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Wide desktop (>= 1600px): balanced spacious container */
+@media (min-width: 1600px) {
+  :root {
+    --container-max-width: 1360px;
+  }
+}
+
+/* Tablet & Fold Unfolded (<= 1024px) */
+@media (max-width: 1024px) {
+  .dash-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .dash-right {
+    position: static;
+  }
+
+  .dash-prev-header {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .admin-charts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-service-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  }
+}
+
+/* Mobile & Tablet Portrait (<= 768px) */
+@media (max-width: 768px) {
+  .control-dock {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .dock-left,
+  .dock-right {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .dash-work-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .dash-filter-pills {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+  }
+
+  .dash-filter-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .dash-prev-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .dash-prev-header .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .dash-vehicle-selector {
+    max-width: 100%;
+  }
+
+  /* Map floating bar wraps cleanly on narrow screens */
+  .map-floating-bar,
+  .location-map-footer,
+  .map-bottom-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .map-floating-bar .btn,
+  .location-map-footer .btn,
+  .map-bottom-bar .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Admin modal overlay fits cleanly on mobile */
+  .admin-modal-overlay {
+    padding: 12px;
+    align-items: center;
+  }
+
+  .admin-modal-card {
+    width: 100%;
+    max-width: 100%;
+    max-height: 92dvh;
+  }
+
+  .admin-modal-head,
+  .admin-modal-body,
+  .admin-modal-footer {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .admin-modal-footer {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}
+
+/* Standard Mobile (<= 640px): clean 2-row User Dashboard navbar for 3 tabs */
+@media (max-width: 640px) {
+  .dash-header-container {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .dash-header .brand-logo {
+    order: 1;
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .dash-header-actions {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .dash-nav-center {
+    order: 3;
+    width: 100%;
+    max-width: 100%;
+    justify-content: center;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .dash-nav-center::-webkit-scrollbar {
+    display: none;
+  }
+
+  .dash-nav-center .nav-links {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+
+  .dash-nav-center .nav-item {
+    flex: 1 1 0;
+    text-align: center;
+  }
+
+  .dash-nav-center .nav-item a {
+    display: block;
+    width: 100%;
+    padding: 7px 8px;
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
+
+  .dash-main {
+    padding-top: 126px;
+  }
+
+  /* Admin toolbar & charts stack cleanly */
+  .admin-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .admin-search-box {
+    flex: 0 0 auto;
+    max-width: 100%;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+  }
+
+  .admin-card {
+    padding: 16px;
+  }
+
+  .admin-pie-wrap {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .admin-pie-svg {
+    width: 170px;
+    height: 170px;
+  }
+
+  .admin-pie-legend {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .admin-bar-svg {
+    width: 100%;
+    height: auto;
+  }
+
+  .admin-sidebar {
+    width: min(300px, calc(100vw - 24px));
+  }
+
+  .admin-confirm-overlay {
+    padding: 12px;
+  }
+
+  .admin-confirm-card {
+    padding: 18px;
+  }
+
+  .admin-confirm-actions {
+    flex-wrap: wrap;
+  }
+
+  .admin-confirm-actions .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .admin-task-input-row {
+    flex-direction: column;
+  }
+
+  .admin-task-input-row .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .admin-task-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-task-status-group {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .admin-task-status-btn {
+    text-align: center;
+    padding: 6px 4px;
+  }
+
+  .admin-service-meta {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+}
+
+/* Fold Mobile Cover Screens & Ultra-Narrow Devices (<= 360px, down to 280px Galaxy Z Fold) */
+@media (max-width: 360px) {
+  .container {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .hero-heading {
+    font-size: clamp(1.38rem, 8.2vw, 1.75rem);
+    line-height: 1.08;
+    overflow-wrap: break-word;
+  }
+
+  .section-heading,
+  .dash-heading {
+    font-size: clamp(1.25rem, 7.6vw, 1.55rem);
+    overflow-wrap: break-word;
+  }
+
+  .hero-cta-group,
+  .hero-buttons,
+  .cta-buttons {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .hero-cta-group .btn,
+  .hero-buttons .btn,
+  .cta-buttons .btn {
+    width: 100%;
+    justify-content: center;
+    padding: 11px 14px;
+    font-size: 0.86rem;
+  }
+
+  .stage-canvas-container,
+  .dash-canvas-container {
+    height: 195px;
+    min-height: 195px;
+  }
+
+  .dock-btn {
+    padding: 5px 8px;
+    font-size: 0.7rem;
+  }
+
+  .dash-header .brand-title .logo-autohub {
+    display: none;
+  }
+
+  .dash-nav-center .nav-item a {
+    padding: 6px 6px;
+    font-size: 0.68rem;
+  }
+
+  .dash-main {
+    padding-top: 122px;
+  }
+
+  .dash-card,
+  .dash-car-card {
+    padding: 14px;
+  }
+
+  .dash-car-meta-grid,
+  .admin-subcard-grid,
+  .admin-history-summary,
+  .admin-service-meta {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-subcard-item.full {
+    grid-column: span 1;
+  }
+
+  .dash-car-card-foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .dash-car-card-foot .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .admin-topbar {
+    padding: 10px 12px;
+  }
+
+  .admin-topbar-title {
+    font-size: 1.05rem;
+  }
+
+  .admin-content {
+    padding: 14px 12px 28px;
+  }
+
+  .admin-card {
+    padding: 12px;
+  }
+
+  .admin-kpi-card {
+    padding: 14px;
+  }
+
+  .admin-kpi-value {
+    font-size: 1.35rem;
+  }
+
+  .admin-modal-overlay {
+    padding: 8px;
+  }
+
+  .admin-modal-head,
+  .admin-modal-body,
+  .admin-modal-footer {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .admin-modal-title {
+    font-size: 1.05rem;
+  }
+
+  .admin-profile-banner {
+    flex-direction: column;
+    text-align: center;
+    padding: 12px;
+  }
+
+  .admin-modal-tab {
+    padding: 8px 10px;
+    font-size: 0.74rem;
+    gap: 5px;
+  }
+
+  .admin-tab-count {
+    min-width: 18px;
+    height: 18px;
+    font-size: 0.62rem;
+  }
+
+  .admin-modal-footer .btn {
+    width: 100%;
+    justify-content: center;
+    margin-right: 0 !important;
+  }
+
+  .admin-status-picker {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-modal-card,
+  .auth-card {
+    padding: 18px 12px;
+    max-height: 92dvh;
+    overflow-y: auto;
+  }
+
+  .profile-dropdown {
+    width: min(260px, calc(100vw - 24px));
+    right: 0;
+  }
+
+  .admin-toast {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    text-align: center;
+  }
+}
+
+/* ==========================================================================
+   FULL RESPONSIVE POLISH: DESKTOP, TABLET, MOBILE & FOLD MOBILE (280px–1920px+)
+   ========================================================================== */
+
+/* Global horizontal-overflow guard (preserves position: sticky) */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.page-wrapper,
+main,
+section,
+.admin-workspace,
+.admin-content,
+.admin-card,
+.admin-table-wrap,
+.dash-left,
+.dash-right,
+.dash-card,
+.stage-wrapper,
+.dash-stage-wrapper {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Smooth touch scrolling on tables & filter pill bars */
+.admin-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.dash-filter-pills {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.dash-filter-pills::-webkit-scrollbar {
+  display: none;
+}
+
+/* Ensure mobile hamburger drawer is always scrollable */
+.mobile-menu,
+.mobile-nav-drawer,
+.mobile-nav {
+  max-height: 100dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Long IDs / emails wrap safely inside modals & cards */
+.admin-detail-value,
+.admin-subcard-sub,
+.admin-profile-banner,
+.admin-cell-sub,
+.profile-dropdown-email {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Wide desktop (>= 1600px): balanced spacious container */
+@media (min-width: 1600px) {
+  :root {
+    --container-max-width: 1360px;
+  }
+}
+
+/* Tablet & Fold Unfolded (<= 1024px) */
+@media (max-width: 1024px) {
+  .dash-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .dash-right {
+    position: static;
+  }
+
+  .dash-prev-header {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .admin-charts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-service-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  }
+}
+
+/* Mobile & Tablet Portrait (<= 768px) */
+@media (max-width: 768px) {
+  .control-dock {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .dock-left,
+  .dock-right {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .dash-work-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .dash-filter-pills {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+  }
+
+  .dash-filter-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .dash-prev-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .dash-prev-header .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .dash-vehicle-selector {
+    max-width: 100%;
+  }
+
+  /* Map floating bar wraps cleanly on narrow screens */
+  .map-floating-bar,
+  .location-map-footer,
+  .map-bottom-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .map-floating-bar .btn,
+  .location-map-footer .btn,
+  .map-bottom-bar .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Admin modal overlay fits cleanly on mobile */
+  .admin-modal-overlay {
+    padding: 12px;
+    align-items: center;
+  }
+
+  .admin-modal-card {
+    width: 100%;
+    max-width: 100%;
+    max-height: 92dvh;
+  }
+
+  .admin-modal-head,
+  .admin-modal-body,
+  .admin-modal-footer {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .admin-modal-footer {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}
+
+/* Standard Mobile (<= 640px): clean 2-row User Dashboard navbar for 3 tabs */
+@media (max-width: 640px) {
+  .dash-header-container {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .dash-header .brand-logo {
+    order: 1;
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .dash-header-actions {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .dash-nav-center {
+    order: 3;
+    width: 100%;
+    max-width: 100%;
+    justify-content: center;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .dash-nav-center::-webkit-scrollbar {
+    display: none;
+  }
+
+  .dash-nav-center .nav-links {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+
+  .dash-nav-center .nav-item {
+    flex: 1 1 0;
+    text-align: center;
+  }
+
+  .dash-nav-center .nav-item a {
+    display: block;
+    width: 100%;
+    padding: 7px 8px;
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
+
+  .dash-main {
+    padding-top: 126px;
+  }
+
+  /* Admin toolbar & charts stack cleanly */
+  .admin-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .admin-search-box {
+    flex: 0 0 auto;
+    max-width: 100%;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+  }
+
+  .admin-card {
+    padding: 16px;
+  }
+
+  .admin-pie-wrap {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .admin-pie-svg {
+    width: 170px;
+    height: 170px;
+  }
+
+  .admin-pie-legend {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .admin-bar-svg {
+    width: 100%;
+    height: auto;
+  }
+
+  .admin-sidebar {
+    width: min(300px, calc(100vw - 24px));
+  }
+
+  .admin-confirm-overlay {
+    padding: 12px;
+  }
+
+  .admin-confirm-card {
+    padding: 18px;
+  }
+
+  .admin-confirm-actions {
+    flex-wrap: wrap;
+  }
+
+  .admin-confirm-actions .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .admin-task-input-row {
+    flex-direction: column;
+  }
+
+  .admin-task-input-row .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .admin-task-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-task-status-group {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .admin-task-status-btn {
+    text-align: center;
+    padding: 6px 4px;
+  }
+
+  .admin-service-meta {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+}
+
+/* Fold Mobile Cover Screens & Ultra-Narrow Devices (<= 360px, down to 280px Galaxy Z Fold) */
+@media (max-width: 360px) {
+  .container {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .hero-heading {
+    font-size: clamp(1.38rem, 8.2vw, 1.75rem);
+    line-height: 1.08;
+    overflow-wrap: break-word;
+  }
+
+  .section-heading,
+  .dash-heading {
+    font-size: clamp(1.25rem, 7.6vw, 1.55rem);
+    overflow-wrap: break-word;
+  }
+
+  .hero-cta-group,
+  .hero-buttons,
+  .cta-buttons {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .hero-cta-group .btn,
+  .hero-buttons .btn,
+  .cta-buttons .btn {
+    width: 100%;
+    justify-content: center;
+    padding: 11px 14px;
+    font-size: 0.86rem;
+  }
+
+  .stage-canvas-container,
+  .dash-canvas-container {
+    height: 195px;
+    min-height: 195px;
+  }
+
+  .dock-btn {
+    padding: 5px 8px;
+    font-size: 0.7rem;
+  }
+
+  .dash-header .brand-title .logo-autohub {
+    display: none;
+  }
+
+  .dash-nav-center .nav-item a {
+    padding: 6px 6px;
+    font-size: 0.68rem;
+  }
+
+  .dash-main {
+    padding-top: 122px;
+  }
+
+  .dash-card,
+  .dash-car-card {
+    padding: 14px;
+  }
+
+  .dash-car-meta-grid,
+  .admin-subcard-grid,
+  .admin-history-summary,
+  .admin-service-meta {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-subcard-item.full {
+    grid-column: span 1;
+  }
+
+  .dash-car-card-foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .dash-car-card-foot .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .admin-topbar {
+    padding: 10px 12px;
+  }
+
+  .admin-topbar-title {
+    font-size: 1.05rem;
+  }
+
+  .admin-content {
+    padding: 14px 12px 28px;
+  }
+
+  .admin-card {
+    padding: 12px;
+  }
+
+  .admin-kpi-card {
+    padding: 14px;
+  }
+
+  .admin-kpi-value {
+    font-size: 1.35rem;
+  }
+
+  .admin-modal-overlay {
+    padding: 8px;
+  }
+
+  .admin-modal-head,
+  .admin-modal-body,
+  .admin-modal-footer {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .admin-modal-title {
+    font-size: 1.05rem;
+  }
+
+  .admin-profile-banner {
+    flex-direction: column;
+    text-align: center;
+    padding: 12px;
+  }
+
+  .admin-modal-tab {
+    padding: 8px 10px;
+    font-size: 0.74rem;
+    gap: 5px;
+  }
+
+  .admin-tab-count {
+    min-width: 18px;
+    height: 18px;
+    font-size: 0.62rem;
+  }
+
+  .admin-modal-footer .btn {
+    width: 100%;
+    justify-content: center;
+    margin-right: 0 !important;
+  }
+
+  .admin-status-picker {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-modal-card,
+  .auth-card {
+    padding: 18px 12px;
+    max-height: 92dvh;
+    overflow-y: auto;
+  }
+
+  .profile-dropdown {
+    width: min(260px, calc(100vw - 24px));
+    right: 0;
+  }
+
+  .admin-toast {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    text-align: center;
+  }
+}
+
+/* Responsive Mobile Card Layout for All Admin Tables (Users, Staffs, History, Payments) */
+@media (max-width: 768px) {
+  .admin-table-wrap {
+    overflow-x: visible;
+  }
+
+  .admin-table {
+    min-width: 0 !important;
+    width: 100%;
+    display: block;
+  }
+
+  .admin-table thead {
+    display: none;
+  }
+
+  .admin-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .admin-table tbody tr {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 4px 14px;
+    overflow: hidden;
+  }
+
+  .admin-table tbody tr.clickable:active {
+    border-color: var(--color-primary-red);
+  }
+
+  .admin-table tbody tr.admin-empty-row {
+    background: transparent;
+    border-style: dashed;
+    padding: 12px;
+  }
+
+  .admin-table tbody tr.admin-empty-row td {
+    display: block;
+    text-align: center !important;
+    border-bottom: none;
+    padding: 16px 8px !important;
+  }
+
+  .admin-table tbody tr.admin-empty-row td::before {
+    display: none;
+  }
+
+  .admin-table tbody tr td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--color-border);
+    text-align: right;
+    font-size: 0.86rem;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .admin-table tbody tr td:last-child {
+    border-bottom: none;
+  }
+
+  .admin-table tbody tr td::before {
+    content: attr(data-label);
+    font-family: var(--font-mono);
+    font-size: 0.67rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-text-muted);
+    text-align: left;
+    flex-shrink: 0;
+  }
+
+  .admin-table tbody tr td .admin-user-cell {
+    justify-content: flex-end;
+    text-align: right;
+    min-width: 0;
+  }
+
+  .admin-table tbody tr td .admin-user-cell > div {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 360px) {
+  .admin-table tbody tr {
+    padding: 2px 12px;
+  }
+
+  .admin-table tbody tr td {
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    gap: 3px;
+    padding: 8px 0;
+  }
+
+  .admin-table tbody tr td .admin-user-cell {
+    justify-content: flex-start;
+    text-align: left;
   }
 }
 

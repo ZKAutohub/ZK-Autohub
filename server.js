@@ -232,6 +232,36 @@ async function supabaseAdminFetch(restPath, options = {}) {
   return { ok: resp.ok, status: resp.status, data };
 }
 
+async function enrichProfilesWithAuthUsers(profileRows) {
+  if (!Array.isArray(profileRows) || profileRows.length === 0) return profileRows;
+  try {
+    const isNewSecretKey = SUPABASE_SERVICE_ROLE_KEY.startsWith('sb_secret_');
+    const resp = await fetch(`${SUPABASE_URL}/auth/v1/admin/users?page=1&per_page=1000`, {
+      method: 'GET',
+      headers: {
+        'apikey': SUPABASE_SERVICE_ROLE_KEY,
+        'Accept': 'application/json',
+        ...(isNewSecretKey ? {} : { 'Authorization': `Bearer ${SUPABASE_SERVICE_ROLE_KEY}` })
+      }
+    });
+    if (!resp.ok) return profileRows;
+    const data = await resp.json();
+    const authUsers = Array.isArray(data && data.users) ? data.users : [];
+    const byId = new Map(authUsers.map(u => [u.id, u]));
+
+    return profileRows.map(p => {
+      const au = byId.get(p.id);
+      if (!au) return p;
+      const meta = (au.user_metadata && typeof au.user_metadata === 'object') ? au.user_metadata : {};
+      const resolvedPhone = p.phone || au.phone || meta.phone || meta.phone_number || null;
+      const resolvedEmail = p.email || au.email || null;
+      return { ...p, email: resolvedEmail, phone: resolvedPhone };
+    });
+  } catch (e) {
+    return profileRows;
+  }
+}
+
 function sanitizeStaffPayload(body, isCreate) {
   const errors = [];
   const payload = {};
@@ -281,6 +311,82 @@ function sanitizeStaffPayload(body, isCreate) {
 
   if ('joined_at' in body && typeof body.joined_at === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.joined_at.trim())) {
     payload.joined_at = body.joined_at.trim();
+  }
+
+  return { payload, errors };
+}
+
+const ALLOWED_SERVICE_TYPES = new Set([
+  'service',
+  'detailing',
+  'diagnostics',
+  'spares',
+  'denting_painting'
+]);
+
+const DB_STATUS_CANONICAL = {
+  waiting: 'pending',
+  pending: 'pending',
+  confirmed: 'confirmed',
+  'in progress': 'in_progress',
+  in_progress: 'in_progress',
+  completed: 'completed',
+  delivered: 'completed',
+  cancelled: 'cancelled'
+};
+
+function sanitizeBookingPayload(body, isCreate) {
+  const errors = [];
+  const payload = {};
+
+  if (isCreate || 'customer_id' in body) {
+    const cid = typeof body.customer_id === 'string' ? body.customer_id.trim() : '';
+    if (!UUID_REGEX.test(cid)) errors.push('Valid customer is required.');
+    else payload.customer_id = cid;
+  }
+
+  if (isCreate || 'vehicle_id' in body) {
+    const vid = typeof body.vehicle_id === 'string' ? body.vehicle_id.trim() : '';
+    if (!UUID_REGEX.test(vid)) errors.push('Valid vehicle is required.');
+    else payload.vehicle_id = vid;
+  }
+
+  if (isCreate || 'service_type' in body) {
+    const st = typeof body.service_type === 'string' ? body.service_type.trim().toLowerCase() : '';
+    if (!ALLOWED_SERVICE_TYPES.has(st)) {
+      errors.push('Service type must be one of: service, detailing, diagnostics, spares, denting_painting.');
+    } else {
+      payload.service_type = st;
+    }
+  }
+
+  if (isCreate || 'preferred_date' in body) {
+    const pd = typeof body.preferred_date === 'string' ? body.preferred_date.trim() : '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(pd)) {
+      if (isCreate) {
+        payload.preferred_date = new Date().toISOString().slice(0, 10);
+      } else {
+        errors.push('preferred_date must be YYYY-MM-DD.');
+      }
+    } else {
+      payload.preferred_date = pd;
+    }
+  }
+
+  if (isCreate || 'status' in body) {
+    const rawStatus = typeof body.status === 'string' ? body.status.trim() : 'pending';
+    const key = rawStatus.toLowerCase();
+    if (!(key in DB_STATUS_CANONICAL)) {
+      errors.push('Status must be Waiting (pending), Confirmed, In Progress (in_progress), Completed, Delivered, or Cancelled.');
+    } else {
+      payload.status = DB_STATUS_CANONICAL[key];
+    }
+  }
+
+  if ('notes' in body) {
+    payload.notes = body.notes === null || body.notes === undefined
+      ? null
+      : String(body.notes).slice(0, 10000);
   }
 
   return { payload, errors };
@@ -512,8 +618,10 @@ const server = http.createServer(async (req, res) => {
       return [];
     };
 
+    const enrichedProfiles = await enrichProfilesWithAuthUsers(unwrap(profRes, 'profiles'));
+
     const payload = {
-      profiles: unwrap(profRes, 'profiles'),
+      profiles: enrichedProfiles,
       staff: unwrap(staffRes, 'staff'),
       vehicles: unwrap(vehRes, 'vehicles'),
       bookings: unwrap(bookRes, 'service_bookings'),
@@ -530,7 +638,8 @@ const server = http.createServer(async (req, res) => {
       const mapped = mapPostgrestError(result, 'Failed to load profiles.');
       return sendJson(res, mapped.status, { error: mapped.error });
     }
-    return sendJson(res, 200, result.data || []);
+    const enriched = await enrichProfilesWithAuthUsers(result.data || []);
+    return sendJson(res, 200, enriched);
   }
 
   if (pathname === '/api/admin/vehicles' && req.method === 'GET') {
@@ -540,7 +649,8 @@ const server = http.createServer(async (req, res) => {
       const mapped = mapPostgrestError(result, 'Failed to load vehicles.');
       return sendJson(res, mapped.status, { error: mapped.error });
     }
-    return sendJson(res, 200, result.data || []);
+    const enriched = await enrichProfilesWithAuthUsers(result.data || []);
+    return sendJson(res, 200, enriched);
   }
 
   if (pathname === '/api/admin/bookings' && req.method === 'GET') {
@@ -550,7 +660,77 @@ const server = http.createServer(async (req, res) => {
       const mapped = mapPostgrestError(result, 'Failed to load service bookings.');
       return sendJson(res, mapped.status, { error: mapped.error });
     }
-    return sendJson(res, 200, result.data || []);
+    const enriched = await enrichProfilesWithAuthUsers(result.data || []);
+    return sendJson(res, 200, enriched);
+  }
+
+  if (pathname === '/api/admin/bookings' && req.method === 'POST') {
+    if (!requireAdmin(req, res) || !requireServiceRole(res)) return;
+    let body;
+    try {
+      body = await readJsonBody(req);
+    } catch (err) {
+      return sendJson(res, err.message === 'PAYLOAD_TOO_LARGE' ? 413 : 400, { error: 'Invalid request body.' });
+    }
+    const { payload, errors } = sanitizeBookingPayload(body, true);
+    if (errors.length > 0) return sendJson(res, 400, { error: errors[0] });
+    const result = await supabaseAdminFetch('service_bookings', {
+      method: 'POST',
+      headers: { 'Prefer': 'return=representation' },
+      body: payload
+    });
+    if (!result.ok) {
+      const mapped = mapPostgrestError(result, 'Failed to add vehicle to service center.');
+      return sendJson(res, mapped.status, { error: mapped.error });
+    }
+    const created = Array.isArray(result.data) ? result.data[0] : result.data;
+    return sendJson(res, 201, created);
+  }
+
+  // API: Update / Delete Service Booking (PATCH / DELETE /api/admin/bookings/:id)
+  const bookingIdMatch = pathname.match(/^\/api\/admin\/bookings\/([^/]+)$/);
+  if (bookingIdMatch && (req.method === 'PATCH' || req.method === 'DELETE')) {
+    if (!requireAdmin(req, res) || !requireServiceRole(res)) return;
+    const bookingId = decodeURIComponent(bookingIdMatch[1]);
+    if (!UUID_REGEX.test(bookingId)) {
+      return sendJson(res, 400, { error: 'Invalid booking ID format.' });
+    }
+
+    if (req.method === 'PATCH') {
+      let body;
+      try {
+        body = await readJsonBody(req);
+      } catch (err) {
+        return sendJson(res, err.message === 'PAYLOAD_TOO_LARGE' ? 413 : 400, { error: 'Invalid request body.' });
+      }
+      const { payload, errors } = sanitizeBookingPayload(body, false);
+      if (errors.length > 0) return sendJson(res, 400, { error: errors[0] });
+      if (Object.keys(payload).length === 0) {
+        return sendJson(res, 400, { error: 'No valid fields provided for update.' });
+      }
+      const result = await supabaseAdminFetch(`service_bookings?id=eq.${encodeURIComponent(bookingId)}`, {
+        method: 'PATCH',
+        headers: { 'Prefer': 'return=representation' },
+        body: payload
+      });
+      if (!result.ok) {
+        const mapped = mapPostgrestError(result, 'Failed to update service record.');
+        return sendJson(res, mapped.status, { error: mapped.error });
+      }
+      const updated = Array.isArray(result.data) ? result.data[0] : result.data;
+      if (!updated) return sendJson(res, 404, { error: 'Service record not found.' });
+      return sendJson(res, 200, updated);
+    }
+
+    const result = await supabaseAdminFetch(`service_bookings?id=eq.${encodeURIComponent(bookingId)}`, {
+      method: 'DELETE',
+      headers: { 'Prefer': 'return=representation' }
+    });
+    if (!result.ok) {
+      const mapped = mapPostgrestError(result, 'Failed to delete service record.');
+      return sendJson(res, mapped.status, { error: mapped.error });
+    }
+    return sendJson(res, 200, { deleted: true, id: bookingId });
   }
 
   if (pathname === '/api/admin/staff' && req.method === 'GET') {
@@ -560,7 +740,8 @@ const server = http.createServer(async (req, res) => {
       const mapped = mapPostgrestError(result, 'Failed to load staff.');
       return sendJson(res, mapped.status, { error: mapped.error });
     }
-    return sendJson(res, 200, result.data || []);
+    const enriched = await enrichProfilesWithAuthUsers(result.data || []);
+    return sendJson(res, 200, enriched);
   }
 
   // API: Create Staff (POST /api/admin/staff)

@@ -4,6 +4,7 @@
  */
 
 import {
+  enrichProfilesWithAuthUsers,
   getRuntimeConfig,
   handlePreflight,
   jsonResponse,
@@ -45,8 +46,11 @@ export default async (req) => {
     return [];
   };
 
+  const rawProfiles = unwrap(profRes, 'profiles');
+  const enrichedProfiles = await enrichProfilesWithAuthUsers(cfg, rawProfiles);
+
   return jsonResponse(200, {
-    profiles: unwrap(profRes, 'profiles'),
+    profiles: enrichedProfiles,
     staff: unwrap(staffRes, 'staff'),
     vehicles: unwrap(vehRes, 'vehicles'),
     bookings: unwrap(bookRes, 'service_bookings'),

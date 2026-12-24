@@ -1,5 +1,6 @@
 /**
  * GET /api/admin/vehicles -> /.netlify/functions/admin-vehicles
+ * Read-only on Admin side: vehicles are registered by customers in their own dashboard.
  */
 
 import {
